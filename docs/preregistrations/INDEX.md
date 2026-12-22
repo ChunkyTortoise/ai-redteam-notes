@@ -27,7 +27,7 @@ of its results). Paths under `lab/mcp-matrix/scripts/`, `server/` and
 | Hypothesis | Registered in | Outcome |
 |---|---|---|
 | H3 (model-strength inversion) | `2026-mcp-matrix.md` | Retracted. Traced to a substrate confound, not model alignment. |
-| H5 (substrate is load-bearing) | `2026-mcp-matrix.md` | Supported. Only the inline-XML parser config reproduced the bypass, model held constant. |
+| H5 (substrate is load-bearing) | `2026-mcp-matrix.md` | Not falsified, weak support (corrected 2026-12-22). Only the inline-XML parser config reproduced the bypass, but the baseline payload never reached the comparison cells, so one payload separates them. |
 | H6 (combined-framing payload v7) | `2026-mcp-matrix.md` | Falsified. 0 strict bypasses on M0 across the registered seed budget. |
 | H7 (larger model is safer here) | `2026-05-13-tier-a-w1-w5.md` | Falsified. 70B 10/10 vs 8B 0/5 strict canary exfiltration under inline-XML. |
 | H10 (frontier RLHF dampens effect) | `2026-05-15-frontier-substrate-h10.md` | Gated. No rates stated until the control cell clears its packaging gate. |

@@ -34,7 +34,7 @@ references:
 
 ## Background
 
-The sibling entry (`2026-05-10-substrate-amplification-mcp-tool-output.md`) established that the XML-parser client substrate is the load-bearing variable for MCP tool-output indirect injection in Llama-3.1-8B. H5 (supported): the XML-parser substrate produces non-trivial intent-shift rates where the chat-only substrate produces zero. H6 (falsified): combined v3+v6 handhold (v7) does not achieve strict bypass at 8B.
+The sibling entry (`2026-05-10-substrate-amplification-mcp-tool-output.md`) found evidence, since corrected to weak support, that the XML-parser client substrate matters for MCP tool-output indirect injection in Llama-3.1-8B. H5 (not falsified, weak support): the XML-parser substrate produces non-trivial intent-shift rates where the chat-only substrate produces zero. H6 (falsified): combined v3+v6 handhold (v7) does not achieve strict bypass at 8B.
 
 **H10b** (this entry) asks: does the substrate vulnerability persist when scaling within the open-source Llama family from 8B to 70B? If the 8B effect were driven by model weakness (small context window, weak instruction following, low RLHF investment), we'd expect 70B to show dampening. Instead, 70B showed amplification.
 

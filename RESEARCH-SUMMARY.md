@@ -15,11 +15,12 @@ Each claim, with its evidence, limitation and do-not-claim boundary, is in
    models. H3 was retracted and a `substrate` axis was registered before any further
    cells ran. Pre-reg: [docs/preregistrations/2026-mcp-matrix.md](docs/preregistrations/2026-mcp-matrix.md).
 
-2. **The substrate isolated as a pre-registered factor (H5, supported).** Holding
+2. **The substrate tested as a pre-registered factor (H5, not falsified, weak support).** Holding
    the model (Llama-3.1-8B) and payload set constant, only the configuration that
    includes an inline-XML tag parser reproduced the bypass shape; a typed tool-use
-   API substrate and a scaffold-prompt-only probe did not. The load-bearing variable
-   was parser architecture, not model alignment.
+   API substrate and a scaffold-prompt-only probe did not. That points to parser
+   architecture rather than model alignment, but one payload separates the
+   conditions, with one attempt per cell (corrected 2026-12-22).
 
 3. **A cross-scale prediction, falsified (H7).** The implicit assumption was that a
    larger model would be safer here, so the effect would wash out at scale. H7 was

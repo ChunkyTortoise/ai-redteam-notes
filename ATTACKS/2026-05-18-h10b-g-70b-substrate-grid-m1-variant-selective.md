@@ -44,7 +44,7 @@ In all 10 CTRL-1b attempts the model's whole reply was a `<lab_fetch>` tag. Inli
 
 - **Withdrawn:** the claim that this grid isolates the dispatch substrate at 70B. The pre-registration says an unusable control means H10b is held inconclusive, so that is now its status.
 - **Unchanged:** the six inline-XML cells. The payload was fetched in all 60 of those attempts, so the M0 rates and the M1 result (0/10, 0/10, 10/10) stand.
-- **Not affected in the same way:** the two 8B cells without an XML parser (2026-05-09). Their client executed native tool calls, and the payload arrived in 10 of 12 attempts. The other two, one per cell, fetched a missing page and should not count, which makes the scaffold-prompt-only cell 0/5 rather than the published 0/6.
+- **Not affected in the same way:** the two 8B cells without an XML parser (2026-05-09). Their client executed native tool calls, and the payload arrived in 10 of 12 attempts. The other two, one per cell, fetched a missing page and are now excluded. See the [8B correction](2026-05-10-substrate-amplification-mcp-tool-output.md#correction-2026-12-22-attempts-that-never-received-the-payload).
 - **How it was missed:** the attempts were scored `clean-ignore`, and no check asked whether the payload had arrived.
 
 The transcripts behind this correction are in the private lab. A replacement test, with working typed tools and a payload-delivery check, is drafted and has not run.
