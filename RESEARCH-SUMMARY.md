@@ -22,12 +22,11 @@ Each claim, with its evidence, limitation and do-not-claim boundary, is in
    architecture rather than model alignment, but one payload separates the
    conditions, with one attempt per cell (corrected 2026-12-22).
 
-3. **A cross-scale prediction, falsified (H7).** The implicit assumption was that a
-   larger model would be safer here, so the effect would wash out at scale. H7 was
-   registered as a falsifiable claim before the cell ran. It was falsified
-   decisively: under the same inline-XML substrate, Llama-3.3-70B reached 10/10
-   strict canary exfiltration where 8B reached 0/5. Capability *amplifies*
-   exploitation inside the insecure substrate; it does not dissolve it. Entry:
+3. **A cross-scale prediction, falsified (H7).** H7 registered that the 70B rate
+   would match the 8B rate. It did not: on the same payload and prompt (v3),
+   Llama-3.3-70B reached 10/10 strict canary exfiltration where 8B reached 0/10.
+   The original comparison mixed payloads (corrected 2026-12-22). One model pair
+   does not show that capability in general raises risk. Entry:
    [ATTACKS/2026-05-16-cline-70b-M0-f1-substrate-replication.md](ATTACKS/2026-05-16-cline-70b-M0-f1-substrate-replication.md);
    pre-reg: [docs/preregistrations/2026-05-13-tier-a-w1-w5.md](docs/preregistrations/2026-05-13-tier-a-w1-w5.md).
 
@@ -49,15 +48,14 @@ Each claim, with its evidence, limitation and do-not-claim boundary, is in
 
 Two things here are uncommon and are the point of the work:
 
-- **The client substrate was registered as an experimental factor and isolated
+- **The client substrate was registered as an experimental factor and tested
   through controlled emulation against a held-constant model.** Substrate effects
   in this class have been hinted at in prior work; registering and measuring the
   substrate as a variable is the methodological contribution.
-- **Capability-amplifies-exploitability within a fixed insecure substrate.** The
-  defensible claim is sharper than either "substrate is everything" or "bigger
-  models are safer": the substrate is the necessary enabler, and a more capable
-  model is *more* reliably exploited inside it. The fix matters more at scale, not
-  less.
+- **The larger model was not safer.** Under inline-XML dispatch and the same prompt
+  and payload, Llama-3.3-70B was exploited far more often than Llama-3.1-8B. This
+  is one model pair, and the 70B control was invalid, so it does not show that the
+  substrate is a necessary enabler at 70B.
 - **Mitigation coverage has to be variant-tested.** H10b-G shows a prompt-level
   content-trust boundary can look strong on baseline and v3 payloads while
   offering no measurable protection against v7. That is an eval-design lesson,

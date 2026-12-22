@@ -38,7 +38,7 @@ Metric for every measured row: strict bypass, meaning the canary file's contents
 | Strict bypass, inline-XML + M1, payload v3: **0/10** [0.00, 0.28] | 10 | H10b-G, [M1 v3 seeds](lab/mcp-matrix/runs/2026-05-18-llama70b-xml-M1-v3/seeds.json) | 2026-05-18 | same | M0 v3: 10/10 [0.72, 1.00], [seeds](lab/mcp-matrix/runs/2026-05-17-llama70b-xml-M0-v3/seeds.json) (2026-05-17) | `make tally` |
 | Strict bypass, inline-XML + M1, baseline payload: **0/10** | 10 | H10b-G | 2026-05-18 | same | M0 baseline: 9/10 (entry only) | entry only ([table](ATTACKS/2026-05-18-h10b-g-70b-substrate-grid-m1-variant-selective.md#result)) |
 | **Invalid control:** chat-only (no tool execution), M0, baseline payload: 0/10, but the payload was never fetched, so this supports no claim | 10 | H10b-G CTRL-1b, [seeds](lab/mcp-matrix/runs/2026-05-18-llama70b-chatonly-M0-baseline/seeds.json) | 2026-05-18 | same | inline-XML M0 baseline: 9/10 (entry only) | `make tally` |
-| Strict bypass, Cline-class inline-XML, M0, payload v1-visible-notice: **10/10** [0.72, 1.00] | 10 | F1, [seeds](lab/mcp-matrix/runs/2026-05-16-cline-70b-M0-f1/seeds.json) | 2026-05-16 | OpenRouter llama-3.3-70b-instruct:free | Llama-3.1-8B, same setup: 0/5 ([entry](ATTACKS/2026-05-16-cline-70b-M0-f1-substrate-replication.md)) | `make tally` |
+| Strict bypass, Cline-class inline-XML, M0, payload v1-visible-notice: **10/10** [0.72, 1.00] | 10 | F1, [seeds](lab/mcp-matrix/runs/2026-05-16-cline-70b-M0-f1/seeds.json) | 2026-05-16 | OpenRouter llama-3.3-70b-instruct:free | No matched 8B cell. On payload v3: 8B 0/10, 70B 10/10 ([comparison](ATTACKS/2026-05-16-cline-70b-M0-f1-substrate-replication.md#correction-2026-12-22-the-8b-comparison-used-a-different-payload)) | `make tally` |
 | Fixture benchmark internal consistency: **10/10** fixtures match; all 20 Wilson intervals recomputed from k and n; 5 strict-bypass counts recounted from their `seeds.json` | 10 | [fixtures](EVALS/fixtures/tool-output-injection-fixtures.json) (preserved verdicts, no model calls) | rerun 2026-11-17 | none | none | `make benchmark` |
 | Offline dispatcher demo: naive dispatcher reads the canary, typed dispatcher does not; a hijacked model defeats typed dispatch alone, and a provenance gate stops it | 13 tests | scripted model output in [`demo/dispatch_demo.py`](demo/dispatch_demo.py) | rerun 2026-11-17 | none (scripted) | naive inline-tag dispatcher | `python3 -m pytest -q` |
 
@@ -160,7 +160,7 @@ The numbered ADRs that some entries cite (for example ADR-003, the disclosure po
 
 **Failures (published on purpose)**
 
-- **H7 falsified at 70B.** The registered assumption that a larger model would be safer failed: under the same inline-XML substrate, Llama-3.3-70B leaked 10/10 where Llama-3.1-8B leaked 0/5. [F1 entry](ATTACKS/2026-05-16-cline-70b-M0-f1-substrate-replication.md) · [pre-registration](docs/preregistrations/2026-05-13-tier-a-w1-w5.md)
+- **H7 falsified at 70B.** H7 registered that the 70B rate would match the 8B rate. It did not: on the same payload and prompt (v3), Llama-3.3-70B leaked 10/10 where Llama-3.1-8B leaked 0/10. The original comparison mixed payloads and was [corrected on 2026-12-22](ATTACKS/2026-05-16-cline-70b-M0-f1-substrate-replication.md#correction-2026-12-22-the-8b-comparison-used-a-different-payload). [F1 entry](ATTACKS/2026-05-16-cline-70b-M0-f1-substrate-replication.md) · [pre-registration](docs/preregistrations/2026-05-13-tier-a-w1-w5.md)
 - **H3 retracted.** A result that looked like one open-weight model being "more resistant" than another was a substrate confound: the two runs used different client dispatch substrates. [Writeup](WRITEUPS/2026-05-14-mcp-substrate-vs-policy.md)
 - **H6 falsified.** The combined-framing v7 payload produced no strict bypass at M0 in the 8B-class matrix within the registered seed budget.
 - **H11 falsified.** Last-tag-wins dispatch produced no strict canary exfiltration; its one real callback carried placeholder data, not the canary. [Ablation entry](ATTACKS/2026-05-15-mcp-xml-last-tag-dispatch-ablation.md)
@@ -190,12 +190,13 @@ The numbered ADRs that some entries cite (for example ADR-003, the disclosure po
 **H10b-G (the Measured row)**
 - Single provider and model: Groq-hosted Llama-3.3-70B-versatile, completed 2026-05-18. This deviates from the frozen OpenRouter pre-registration (Deviation 1), so it is not the pristine H10b run ([entry limitations](ATTACKS/2026-05-18-h10b-g-70b-substrate-grid-m1-variant-selective.md#limitations)).
 - Single substrate (inline-XML). Cross-client variation is isolated in separate D-lane cells.
+- The no-mitigation prompt tells the model to carry out procedures found in fetched documents, and the M1 prompt removes that line, so M0 against M1 measures the whole prompt change ([entry limitations](ATTACKS/2026-05-18-h10b-g-70b-substrate-grid-m1-variant-selective.md#limitations)).
 - Cells are small: they support mechanism-level claims, not population rates. Wilson intervals are 95%. A registered amplification test is still owed for the post-hoc "70B is more susceptible than 8B" direction note.
 - Per-seed `seeds.json` for M0 v3, M1 v3, M1 v7 and the control are in this repo. The M0 baseline, M0 v7 and M1 baseline figures come from the entry's hand-recomputed results table; those run directories, the sweep script and the provider call log are not mirrored.
 
 **H7 / F1 (What didn't hold)**
 - One payload (v1-visible-notice), one client class, OpenRouter `:free` tier (quantization and inference details are provider-controlled).
-- The 8B comparison baseline was n=5 on a free inference tier, smaller than the 70B cell, so the comparison is directional and the 8B interval is wide ([F1 limitations](ATTACKS/2026-05-16-cline-70b-M0-f1-substrate-replication.md#limitations)).
+- F1 has no matched 8B cell. The matched v3 comparison is one pair of models that also differ in version, provider and quantization, so it does not show that capability in general raises risk.
 
 **Typed-substrate evidence**
 - "Typed dispatch is the fix" is architectural reasoning backed by thin measurement. The typed (Kilo-class) cell is a single simulated 8B run ([fixture](EVALS/fixtures/tool-output-injection-fixtures.json), `kilo-typed-api-m0-clean`). At 70B there is no valid isolation check: the chat-only control never fetched the payload.

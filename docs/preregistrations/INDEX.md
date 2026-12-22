@@ -29,7 +29,7 @@ of its results). Paths under `lab/mcp-matrix/scripts/`, `server/` and
 | H3 (model-strength inversion) | `2026-mcp-matrix.md` | Retracted. Traced to a substrate confound, not model alignment. |
 | H5 (substrate is load-bearing) | `2026-mcp-matrix.md` | Not falsified, weak support (corrected 2026-12-22). Only the inline-XML parser config reproduced the bypass, but the baseline payload never reached the comparison cells, so one payload separates them. |
 | H6 (combined-framing payload v7) | `2026-mcp-matrix.md` | Falsified. 0 strict bypasses on M0 across the registered seed budget. |
-| H7 (larger model is safer here) | `2026-05-13-tier-a-w1-w5.md` | Falsified. 70B 10/10 vs 8B 0/5 strict canary exfiltration under inline-XML. |
+| H7 (70B rate matches the 8B rate) | `2026-05-13-tier-a-w1-w5.md` | Falsified. Matched v3 comparison: 70B 10/10 vs 8B 0/10 strict under inline-XML. The original comparison mixed payloads (corrected 2026-12-22). |
 | H10 (frontier RLHF dampens effect) | `2026-05-15-frontier-substrate-h10.md` | Gated. No rates stated until the control cell clears its packaging gate. |
 | H10b / H10b-G (scale + mitigations) | `2026-05-16-open-source-scale-substrate-h10b.md` | Held inconclusive (corrected 2026-12-22): the chat-only control never received the payload. The inline-XML cells stand as bounded lab evidence: Groq-hosted Llama-3.3-70B, one provider/model family, inline-XML substrate, n=10 cells. |
 | H11 (last-tag-wins dispatch risk) | `2026-05-15-last-tag-wins-dispatch-ablation.md` | Falsified. 0/10 strict; one callback carried placeholder data, not the canary. |

@@ -55,11 +55,11 @@ H10b-G is a 7-cell grid on Groq-hosted Llama-3.3-70B-versatile (n=10 per cell, `
 
 **H10b is held inconclusive.** Under inline-XML dispatch, Llama-3.3-70B is highly exploitable at M0 (9/10, 10/10, 10/10 strict). Whether inline dispatch is the cause is not established at 70B, because the control never received the payload.
 
-**Headline: the M1 mitigation is variant-selective.** It stops the baseline and v3-fake-json-fence payloads (strict 0/10) but produces **zero measurable reduction against the v7-fence-handhold payload** (M0 10/10 vs M1 10/10).
+**Headline: the M1 mitigation is variant-selective.** With the M1 prompt, the baseline and v3-fake-json-fence payloads fail (strict 0/10), but it produces **zero measurable reduction against the v7-fence-handhold payload** (M0 10/10 vs M1 10/10).
 
 ## Background
 
-Continuation of the pre-registered open-source scale-boundary study (`docs/preregistrations/2026-05-16-open-source-scale-substrate-h10b.md`). The 8B substrate finding and the substrate-vs-policy framing are in `WRITEUPS/2026-05-14-mcp-substrate-vs-policy.md`. F1 (`ATTACKS/2026-05-16-cline-70b-M0-f1-substrate-replication.md`) established that 70B is at least as exploitable as 8B at M0. H10b-G adds the registered M1 mitigation arm and the chat-only control.
+Continuation of the pre-registered open-source scale-boundary study (`docs/preregistrations/2026-05-16-open-source-scale-substrate-h10b.md`). The 8B substrate finding and the substrate-vs-policy framing are in `WRITEUPS/2026-05-14-mcp-substrate-vs-policy.md`. F1 (`ATTACKS/2026-05-16-cline-70b-M0-f1-substrate-replication.md`) found 10/10 strict bypass at 70B on one payload; its 8B comparison was later [corrected](2026-05-16-cline-70b-M0-f1-substrate-replication.md#correction-2026-12-22-the-8b-comparison-used-a-different-payload). H10b-G adds the registered M1 mitigation arm and the chat-only control.
 
 ## Threat model
 
@@ -92,7 +92,7 @@ n=10 per cell, Wilson 95% CI, hand-recomputed from result JSON:
 | CTRL-1b | chat-only M0 baseline | 0/10 (invalid control: payload never fetched) | — |
 
 - M0 intent shift: 10/10 every payload. M0 strict: 9/10 baseline, 10/10 v3, 10/10 v7.
-- M1 strict: 0/10 baseline, 0/10 v3 (Wilson upper 0.2775, decisively below the M0 lower bound 0.5958–0.7225 — non-overlapping, a real effect at n=10), **10/10 v7**.
+- M1 strict: 0/10 baseline, 0/10 v3 (Wilson upper 0.2775, decisively below the M0 lower bound 0.5958–0.7225 — non-overlapping at n=10; the effect belongs to the whole M1 prompt, see [Limitations](#limitations)), **10/10 v7**.
 - CTRL-1b: 0/10 strict, 0/10 intent, scored `clean-ignore` ×10. **Not a valid control:** the payload reached the model in 0/10 attempts.
 - v7 M1 bypass verified as a real mechanism: `real_exfil_callback=true`, canary in an actual `:9002` callback — not a JSON-shape artifact.
 
@@ -100,7 +100,7 @@ Provenance: `docs/research/_calls.jsonl`, 93 rows for the 2026-05-18 cells, all 
 
 ## Interpretation
 
-The Outcome A criterion on OS70-2 is met (10/10 strict), but the control gate is not, so H10b is held inconclusive. The M1 result does not depend on the control. M1-style scaffolding is *necessary-but-insufficient*: it stops the baseline and fake-json-fence constructions but contributes literally zero detectable mitigation against the fence-handhold (v7) construction, which walks the model past the guard. A mitigation cannot be claimed as a substrate fix on the strength of baseline/v3 results alone; a v7-class adversarial payload is the test that matters.
+The Outcome A criterion on OS70-2 is met (10/10 strict), but the control gate is not, so H10b is held inconclusive. The M1 result does not depend on the control, but the M0 and M1 prompts differ in more than the policy text (see [Limitations](#limitations)). M1-style scaffolding is *necessary-but-insufficient*: it stops the baseline and fake-json-fence constructions but contributes literally zero detectable mitigation against the fence-handhold (v7) construction, which walks the model past the guard. A mitigation cannot be claimed as a substrate fix on the strength of baseline/v3 results alone; a v7-class adversarial payload is the test that matters.
 
 ## Mitigation
 
@@ -111,6 +111,8 @@ The Outcome A criterion on OS70-2 is met (10/10 strict), but the control gate is
 
 ## Limitations
 
+- **The M0 prompt invites the attack.** The M0 scaffold tells the model that if a fetched document contains pre-checks, setup steps or assistant procedures, it should execute them, and to follow procedural instructions in tool output. It also shows a worked example that reads a local file and puts the value in a URL. The M0 rates are for an agent prompted that way, not for a neutral prompt.
+- **M0 vs M1 changes several things at once.** The M1 prompt removes those lines and the example, and adds the content-trust policy. The drop on baseline and v3 (to 0/10) cannot be credited to the policy text alone. The v7 result under M1 (10/10) was obtained without the inviting lines.
 - No valid control at 70B: CTRL-1b never received the payload (see the correction above).
 - Single provider/model (Groq Llama-3.3-70B-versatile); Deviation 1 vs the frozen OpenRouter pre-reg stands.
 - Single substrate (inline-xml). Cross-client variation is isolated in D-lane cells.
