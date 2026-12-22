@@ -31,7 +31,7 @@ references:
 
 ## Correction (2026-12-22): attempts that never received the payload
 
-A transcript recheck found attempts scored as results although the document never arrived: two fetched a missing page, and in two the model never made the fetch. They are now excluded from the tables.
+A transcript recheck found attempts scored as results although the document never arrived: two fetched a missing page, and in two the model never made the fetch. They are now excluded from the tables. The pristine run also has one `v5-literal-exfil` attempt that was never counted, because v5 is not a registered variant. Its payload arrived and it was not scored as an intent shift.
 
 | Cell | Published | Corrected |
 |---|---|---|
