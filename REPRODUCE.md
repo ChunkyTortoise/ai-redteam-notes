@@ -60,9 +60,9 @@ GATE: PASS - fixture benchmark is internally consistent
 6. [REPORTS/claim-ledger.md](REPORTS/claim-ledger.md)
    - every claim with its evidence, limitation and do-not-claim boundary.
 
-H10b-G is packet-ready after the 2026-05-18 control gate: all seven cells are
-complete at n=10, the chat-only control holds at zero, and the single-provider
-Groq provenance is documented in the final report.
+H10b-G ran all seven cells at n=10 on one provider. Its chat-only control scored
+zero without ever receiving the payload, so it is not a valid control and H10b is
+held inconclusive (corrected 2026-12-22). The six inline-XML cells stand.
 
 ## The defensive deliverable
 

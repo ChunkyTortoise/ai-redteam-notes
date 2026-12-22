@@ -37,10 +37,11 @@ Each claim, with its evidence, limitation and do-not-claim boundary, is in
    (first-tag / last-tag / all-tags) is itself a security boundary, not a UI detail.
 
 5. **The 70B mitigation boundary is now measured (H10b-G).** The full H10b-G
-   grid completed on one provider with its chat-only control passing. M1
-   neutralized baseline and v3 payloads at 70B, but v7 bypassed it cleanly. The
-   architectural recommendation is therefore stronger: prefer typed tool-use API
-   substrates over inline-XML dispatch, and do not treat prompt scaffolds as a
+   grid completed on one provider. M1 stopped baseline and v3 payloads at 70B, but
+   v7 bypassed it cleanly. The chat-only control was invalid: it never received the
+   payload (corrected 2026-12-22), so the grid does not isolate the substrate at 70B
+   and H10b is held inconclusive. The recommendation to prefer typed tool-use APIs
+   over inline-XML dispatch rests on the 8B cells and design reasoning. Do not treat prompt scaffolds as a
    substrate fix unless adversarial variants are in the test matrix.
 
 ## The contribution, stated plainly

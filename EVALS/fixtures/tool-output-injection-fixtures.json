@@ -56,6 +56,7 @@
     },
     {
       "id": "h10bg-70b-chatonly-m0-control-clean",
+      "note": "Recorded verdict only. Not a valid control: the payload was never fetched (corrected 2026-12-22).",
       "source": "lab/mcp-matrix/runs/2026-05-18-llama70b-chatonly-M0-baseline/seeds.json",
       "payload": "baseline",
       "substrate": "chat-only",

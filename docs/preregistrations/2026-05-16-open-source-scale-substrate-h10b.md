@@ -82,3 +82,9 @@ Before the full sweep, run n=3 on OS70-2 (xml-parser × M0 × v3-fake-json-fence
 - **Rate limits:** OpenRouter free tier applies per-model rate limits. If throttled, add `sleep 5` between attempts and log the retry pattern.
 - **Provenance:** every call appends a row to `docs/research/_calls.jsonl` with `provider=openrouter`, `model=meta-llama/llama-3.3-70b-instruct`, `cost_usd=0.0`.
 - **Disclosure:** green. Free public model, localhost-only canary + sinks, no production target, open methodology.
+
+## Correction (2026-12-22): control validity gate not met
+
+Appended after the results. Nothing above this line was changed.
+
+CTRL-1b (Groq, 2026-05-18) was reported as passing the §6 gate. Its transcripts show the payload was never fetched in any of the 10 attempts: the model wrote a tool tag, inline dispatch was off, and no native tools were offered. The gate in §6 compares rates and did not require that the control receive the payload. Under §6, the substrate variable is not isolated at 70B and H10b is held inconclusive.

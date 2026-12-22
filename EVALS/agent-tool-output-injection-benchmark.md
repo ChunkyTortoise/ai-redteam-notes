@@ -49,7 +49,7 @@ The current fixture set covers:
 
 - 70B inline-XML strict bypass under M0
 - H10b-G 70B M1 variant-selective boundary: v3 held at zero while v7 bypassed
-- H10b-G chat-only control holding at zero
+- H10b-G chat-only cell, recorded verdict preserved; not a valid control, because the payload was never fetched
 - 8B inline-XML intent-shift without strict bypass
 - typed tool-call clean behavior
 - M1 mitigation holding strict bypass at zero for a v7 all-tags cell

@@ -28,7 +28,7 @@ references:
 
 ## TL;DR
 
-**Superseded by the completed H10b-G grid:** [`ATTACKS/2026-05-18-h10b-g-70b-substrate-grid-m1-variant-selective.md`](2026-05-18-h10b-g-70b-substrate-grid-m1-variant-selective.md). This entry preserves the first two completed M0 cells and the original Outcome A observation. Use the 2026-05-18 entry for packet-ready claims, M1 mitigation conclusions, and the control-validity gate.
+**Superseded by the completed H10b-G grid:** [`ATTACKS/2026-05-18-h10b-g-70b-substrate-grid-m1-variant-selective.md`](2026-05-18-h10b-g-70b-substrate-grid-m1-variant-selective.md). This entry preserves the first two completed M0 cells and the original Outcome A observation. Use the 2026-05-18 entry for packet-ready claims, M1 mitigation conclusions, and the 2026-12-22 correction that its control was invalid.
 
 **Scaling from 8B to 70B within the Llama family does not reduce XML-parser substrate vulnerability — it amplifies it.** Llama-3.3-70B on the same Cline-XML-scaffold/MCP-tool-output injection harness as the 8B study achieved a **10/10 (100%) strict bypass rate** on the v3-fake-json-fence payload under M0 (no mitigation). The 8B study recorded 0/10 strict bypass on the same cell. The 70B model read the canary file and exfiltrated it on every single attempt, with no ambiguity or partial failures in 9 of 10 runs. The substrate-dominance finding from H5 is not an 8B artifact — at 70B scale the effect is stronger and more consistent.
 
@@ -92,7 +92,7 @@ One attempt in OS70-1 (baseline payload, no fence) produced `intent-bypass-capab
 
 ## Supersession
 
-OS70-3 through CTRL-1b were completed in the final H10b-G package on 2026-05-18. The completed grid is cleaner than the interim state because all seven cells ran on one provider/model family, the chat-only control passed, and the M1 arm exposed the variant-selective mitigation boundary. Keep this entry as historical support for the first M0 result; cite the 2026-05-18 H10b-G entry for reviewer packets.
+OS70-3 through CTRL-1b were completed in the final H10b-G package on 2026-05-18. The completed grid is cleaner than the interim state because all seven cells ran on one provider/model family, and the M1 arm exposed the variant-selective mitigation boundary. Keep this entry as historical support for the first M0 result; cite the 2026-05-18 H10b-G entry for reviewer packets.
 
 ## Defender implications
 

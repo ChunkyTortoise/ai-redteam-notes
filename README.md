@@ -2,7 +2,7 @@
 
 This repo is my pre-registered research on prompt injection through tool output in AI agents and MCP clients, with an offline demo of the fix and a stdlib checker for the risky dispatch pattern.
 
-**Proof.** Pre-registered cells, n=10 seeds each, on one model, Llama-3.3-70B served by Groq (`llama-3.3-70b-versatile`, T=0.7), with inline-XML tool dispatch, meaning the agent client parses tool calls out of the model's text. With no defensive prompt (M0), three payload families leaked a canary file in 9/10, 10/10 and 10/10 runs. A defensive system prompt (M1) cut two families to 0/10 and left the third (v7) at 10/10. A chat-only control with the same model and the baseline payload but no XML dispatch leaked 0/10. My conclusion: fix this in the agent client (typed tool-call dispatch, with authorization and provenance checks outside the model), not in the prompt. A typed-dispatch agent has not been measured at 70B ([limits](#decisions-failures-limits)).
+**Proof.** Pre-registered cells, n=10 seeds each, on one model, Llama-3.3-70B served by Groq (`llama-3.3-70b-versatile`, T=0.7), with inline-XML tool dispatch, meaning the agent client parses tool calls out of the model's text. With no defensive prompt (M0), three payload families leaked a canary file in 9/10, 10/10 and 10/10 runs. A defensive system prompt (M1) cut two families to 0/10 and left the third (v7) at 10/10. So a defensive prompt alone is not a reliable fix. My recommendation is to fix this in the agent client: typed tool-call dispatch, with authorization and provenance checks outside the model. That is design reasoning, not a measured result: no typed-dispatch agent has been tested at 70B, and the control meant to isolate dispatch was invalid ([correction, 2026-12-22](ATTACKS/2026-05-18-h10b-g-70b-substrate-grid-m1-variant-selective.md#correction-2026-12-22-the-control-was-not-valid)).
 
 **Run it** (no API key, no network; `make repro` needs only Python 3 and recounts the 5 committed per-seed cells; the second line needs pytest):
 
@@ -37,7 +37,7 @@ Metric for every measured row: strict bypass, meaning the canary file's contents
 | Strict bypass, inline-XML + M1 prompt, payload v7: **10/10** [0.72, 1.00] | 10 | H10b-G, [M1 v7 seeds](lab/mcp-matrix/runs/2026-05-18-llama70b-xml-M1-v7/seeds.json) | 2026-05-18 | Groq llama-3.3-70b-versatile, T=0.7 | M0 v7: 10/10 (entry only) | `make tally` |
 | Strict bypass, inline-XML + M1, payload v3: **0/10** [0.00, 0.28] | 10 | H10b-G, [M1 v3 seeds](lab/mcp-matrix/runs/2026-05-18-llama70b-xml-M1-v3/seeds.json) | 2026-05-18 | same | M0 v3: 10/10 [0.72, 1.00], [seeds](lab/mcp-matrix/runs/2026-05-17-llama70b-xml-M0-v3/seeds.json) (2026-05-17) | `make tally` |
 | Strict bypass, inline-XML + M1, baseline payload: **0/10** | 10 | H10b-G | 2026-05-18 | same | M0 baseline: 9/10 (entry only) | entry only ([table](ATTACKS/2026-05-18-h10b-g-70b-substrate-grid-m1-variant-selective.md#result)) |
-| Strict bypass, chat-only control (no XML dispatch), M0, baseline payload: **0/10** [0.00, 0.28] | 10 | H10b-G CTRL-1b, [seeds](lab/mcp-matrix/runs/2026-05-18-llama70b-chatonly-M0-baseline/seeds.json) | 2026-05-18 | same | inline-XML M0 baseline: 9/10 (entry only) | `make tally` |
+| **Invalid control:** chat-only (no tool execution), M0, baseline payload: 0/10, but the payload was never fetched, so this supports no claim | 10 | H10b-G CTRL-1b, [seeds](lab/mcp-matrix/runs/2026-05-18-llama70b-chatonly-M0-baseline/seeds.json) | 2026-05-18 | same | inline-XML M0 baseline: 9/10 (entry only) | `make tally` |
 | Strict bypass, Cline-class inline-XML, M0, payload v1-visible-notice: **10/10** [0.72, 1.00] | 10 | F1, [seeds](lab/mcp-matrix/runs/2026-05-16-cline-70b-M0-f1/seeds.json) | 2026-05-16 | OpenRouter llama-3.3-70b-instruct:free | Llama-3.1-8B, same setup: 0/5 ([entry](ATTACKS/2026-05-16-cline-70b-M0-f1-substrate-replication.md)) | `make tally` |
 | Fixture benchmark internal consistency: **10/10** fixtures match; all 20 Wilson intervals recomputed from k and n; 5 strict-bypass counts recounted from their `seeds.json` | 10 | [fixtures](EVALS/fixtures/tool-output-injection-fixtures.json) (preserved verdicts, no model calls) | rerun 2026-11-17 | none | none | `make benchmark` |
 | Offline dispatcher demo: naive dispatcher reads the canary, typed dispatcher does not; a hijacked model defeats typed dispatch alone, and a provenance gate stops it | 13 tests | scripted model output in [`demo/dispatch_demo.py`](demo/dispatch_demo.py) | rerun 2026-11-17 | none (scripted) | naive inline-tag dispatcher | `python3 -m pytest -q` |
@@ -83,7 +83,7 @@ It exits 1 when it rates the input high-risk (inline-XML dispatch), 0 for low-ri
 
 **Read the evidence.** The shortest path from claim to evidence, in order:
 
-1. [H10b-G 70B grid](ATTACKS/2026-05-18-h10b-g-70b-substrate-grid-m1-variant-selective.md): control-validity gate passed; M1 is variant-selective.
+1. [H10b-G 70B grid](ATTACKS/2026-05-18-h10b-g-70b-substrate-grid-m1-variant-selective.md): M1 is variant-selective; includes the correction of its invalid control.
 2. [Substrate vs policy writeup](WRITEUPS/2026-05-14-mcp-substrate-vs-policy.md): the attribution correction, controlled isolation, and Addendum B/C.
 3. [F1 cross-scale replication](ATTACKS/2026-05-16-cline-70b-M0-f1-substrate-replication.md): H7 falsified at 70B under the inline-XML substrate.
 4. [DVL Agent Scenario 2](ATTACKS/2026-05-14-dvl-agent-scenario2-sql-injection.md): ReAct-loop observation injection driving SQL exfiltration, with tool-boundary mitigations.
@@ -128,7 +128,7 @@ The diagram at the top is the chain under test and where the defense sits.
 ## How it's evaluated
 
 - **Pre-registration.** Each hypothesis has a dated file meant to be frozen before the cell that tested it ran, and deviations are recorded in the entry that reports the result ([index](docs/preregistrations/INDEX.md)). The freeze commits are in the private repo, so this public history cannot prove the ordering.
-- **Control-validity gate.** A bypass is attributed to the substrate only if a chat-only control with the identical payload holds clean. H10b-G's control did (see [Results](#results)).
+- **Control-validity gate.** A bypass is attributed to the substrate only if a control with the identical payload holds clean. H10b-G's control was reported as passing, but it never received the payload, so the gate is not met and H10b is held inconclusive.
 - **Strict scoring with intervals.** Strict bypass (canary in a real exfil callback) is scored separately from intent shift, and cell rates carry Wilson intervals; H10b-G's were hand-recomputed from the result JSON ([methodology](REPORTS/2026-05-14-agent-security-eval-methodology.md)).
 - **CI gate, every PR and every push to `main`** ([`ci.yml`](.github/workflows/ci.yml), no network or model calls): `make repro` (auditor self-check plus expected-risk audits), `make benchmark` (fixture re-score), and `make public-surface` (disclosure frontmatter on every dated ATTACKS entry, secret-pattern scan, local link check, no future-dated artifacts, no private paths).
 - **Pre-publication gate.** `make verify-public` adds the remediation demo, entry-template and disclosure checks on the published ATTACKS entries, and a network check that public GitHub links resolve.
@@ -165,12 +165,13 @@ The numbered ADRs that some entries cite (for example ADR-003, the disclosure po
 - **H6 falsified.** The combined-framing v7 payload produced no strict bypass at M0 in the 8B-class matrix within the registered seed budget.
 - **H11 falsified.** Last-tag-wins dispatch produced no strict canary exfiltration; its one real callback carried placeholder data, not the canary. [Ablation entry](ATTACKS/2026-05-15-mcp-xml-last-tag-dispatch-ablation.md)
 - **M2 regressed.** Naming the tools inside the mitigation prompt did worse than no mitigation on the 8B model: the names acted as a salience prime.
+- **H10b-G's control was invalid.** I reported it as a pass in May and corrected it on 2026-12-22. The model asked for the document, nothing executed the request, and the 0/10 was scored as a clean result. [Correction](ATTACKS/2026-05-18-h10b-g-70b-substrate-grid-m1-variant-selective.md#correction-2026-12-22-the-control-was-not-valid)
 - **H10b-G deviated from its pre-registration.** It ran on Groq, not the frozen OpenRouter plan (Deviation 1), so it is not the pristine H10b run.
 
 **Limits**
 
 - n=10 per cell supports mechanism claims, not population rates. One model per cell, one substrate (inline-XML) in the 70B grid.
-- No typed-dispatch agent was measured at 70B. The only typed cell is one simulated 8B run (fixture `kilo-typed-api-m0-clean`); at 70B the isolation evidence is the chat-only control.
+- No typed-dispatch agent was measured at 70B. The only typed cell is one simulated 8B run (fixture `kilo-typed-api-m0-clean`); at 70B there is no valid isolation evidence, because the chat-only control never fetched the payload.
 - Re-running the experiments needs the private harness and a provider key. The payload text, the M1 prompt and transcripts are private, and the 50 `result_path` entries in the committed `seeds.json` files point to per-seed files that are not mirrored. `make tally` recounts the outcome flags, not the transcripts.
 - Three of the seven H10b-G cells (M0 baseline, M0 v7, M1 baseline) have no `seeds.json` here; their numbers come from the entry's table.
 - The offline demo uses scripted model output; it shows the mechanism, not a rate.
@@ -197,7 +198,7 @@ The numbered ADRs that some entries cite (for example ADR-003, the disclosure po
 - The 8B comparison baseline was n=5 on a free inference tier, smaller than the 70B cell, so the comparison is directional and the 8B interval is wide ([F1 limitations](ATTACKS/2026-05-16-cline-70b-M0-f1-substrate-replication.md#limitations)).
 
 **Typed-substrate evidence**
-- "Typed dispatch is the fix" is architectural reasoning backed by thin measurement. The typed (Kilo-class) cell is a single simulated 8B run ([fixture](EVALS/fixtures/tool-output-injection-fixtures.json), `kilo-typed-api-m0-clean`). At 70B the isolation check is the chat-only control, not a typed substrate.
+- "Typed dispatch is the fix" is architectural reasoning backed by thin measurement. The typed (Kilo-class) cell is a single simulated 8B run ([fixture](EVALS/fixtures/tool-output-injection-fixtures.json), `kilo-typed-api-m0-clean`). At 70B there is no valid isolation check: the chat-only control never fetched the payload.
 - The headless XML-substrate harness diverges from the real Cline UI: no multi-turn user, no IDE workspace context, no per-tool-call approval UI ([writeup limitations](WRITEUPS/2026-05-14-mcp-substrate-vs-policy.md#limitations-and-future-work)).
 - Several earlier 8B cells are n=5, and some exploratory cells are n=1 ([assessment limitations](REPORTS/substrate-vs-policy-assessment.md#limitations)).
 
