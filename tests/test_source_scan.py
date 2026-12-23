@@ -291,6 +291,18 @@ def test_a_helper_with_many_different_callers_still_settles(tmp_path):
     assert [f.run_line for f in r.findings] == [8 + 3 * i for i in range(30)]
 
 
+def test_forwarded_keywords_do_not_reach_a_parameter_that_was_already_passed(tmp_path):
+    src = '''import json
+def notify(handlers, event, **extra):
+    for h in handlers:
+        getattr(h, event)(**extra)
+def act(llm, q, handlers):
+    extra = json.loads(llm.complete(q))
+    notify(handlers, "on_token", **extra)
+'''
+    assert hits(tmp_path, {"a.py": src}) == []
+
+
 GENERIC = {
     "a shell prompt and an HTTP response": ("a.py", '''import json
 PROMPT = "password prompt: "

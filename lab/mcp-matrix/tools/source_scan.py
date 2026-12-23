@@ -896,7 +896,9 @@ class Scanner:
             elif k is None:
                 spread |= v
         if spread:
-            given += [(p, self.fields(spread, p.name) if p.name else spread, NONE) for p in params]
+            passed = {id(p) for p, _, _ in given}
+            given += [(p, self.fields(spread, p.name) if p.name else spread, NONE)
+                      for p in params if id(p) not in passed]
         return self.enter(f, given, e)
 
     def enter(self, f, given, site=None):
