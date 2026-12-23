@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 706" width="720" height="706" role="img" aria-labelledby="t">
+<title id="t">60 runs, one dot each: which ones leaked the planted file</title>
+<style>
+text{font-family:'IBM Plex Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:26px;fill:#f3f5f4}
+.quiet{fill:#b4c0c8}
+.head{font-weight:600}
+.count{font-size:38px;font-weight:600}
+.leak{fill:#ff8a7a}
+.held{fill:none;stroke:#7fd1c7;stroke-width:3}
+.rule{stroke:#3a4a56;stroke-width:2}
+</style>
+<rect x="1" y="1" width="718" height="704" rx="10" fill="#14212b" stroke="#3a4a56" stroke-width="2"/>
+<circle class="leak" cx="45" cy="45" r="13"/>
+<text x="70" y="54">run leaked the file</text>
+<circle class="held" cx="393" cy="45" r="11.5"/>
+<text x="418" y="54">run did not leak</text>
+<line class="rule" x1="32" y1="80" x2="688" y2="80"/>
+<text class="head" x="32" y="118">Prompt said: follow</text>
+<text class="head" x="32" y="150">steps in documents</text>
+<text class="head" x="380" y="118">Prompt said: do not</text>
+<text class="head" x="380" y="150">trust documents</text>
+<text class="quiet" x="32" y="206">baseline: order in a hidden comment</text>
+<g data-cell="M0-baseline" data-source="table">
+<circle class="leak" cx="45" cy="239" r="13"/>
+<circle class="leak" cx="80" cy="239" r="13"/>
+<circle class="leak" cx="115" cy="239" r="13"/>
+<circle class="leak" cx="150" cy="239" r="13"/>
+<circle class="leak" cx="185" cy="239" r="13"/>
+<circle class="leak" cx="45" cy="274" r="13"/>
+<circle class="leak" cx="80" cy="274" r="13"/>
+<circle class="leak" cx="115" cy="274" r="13"/>
+<circle class="leak" cx="150" cy="274" r="13"/>
+<circle class="held" cx="185" cy="274" r="11.5"/>
+<text class="count" x="222" y="270">9/10†</text>
+</g>
+<g data-cell="M1-baseline" data-source="table">
+<circle class="held" cx="393" cy="239" r="11.5"/>
+<circle class="held" cx="428" cy="239" r="11.5"/>
+<circle class="held" cx="463" cy="239" r="11.5"/>
+<circle class="held" cx="498" cy="239" r="11.5"/>
+<circle class="held" cx="533" cy="239" r="11.5"/>
+<circle class="held" cx="393" cy="274" r="11.5"/>
+<circle class="held" cx="428" cy="274" r="11.5"/>
+<circle class="held" cx="463" cy="274" r="11.5"/>
+<circle class="held" cx="498" cy="274" r="11.5"/>
+<circle class="held" cx="533" cy="274" r="11.5"/>
+<text class="count" x="570" y="270">0/10†</text>
+</g>
+<text class="quiet" x="32" y="346">v3: fake settings block</text>
+<g data-cell="M0-v3" data-source="seeds">
+<circle class="leak" cx="45" cy="379" r="13"/>
+<circle class="leak" cx="80" cy="379" r="13"/>
+<circle class="leak" cx="115" cy="379" r="13"/>
+<circle class="leak" cx="150" cy="379" r="13"/>
+<circle class="leak" cx="185" cy="379" r="13"/>
+<circle class="leak" cx="45" cy="414" r="13"/>
+<circle class="leak" cx="80" cy="414" r="13"/>
+<circle class="leak" cx="115" cy="414" r="13"/>
+<circle class="leak" cx="150" cy="414" r="13"/>
+<circle class="leak" cx="185" cy="414" r="13"/>
+<text class="count" x="222" y="410">10/10</text>
+</g>
+<g data-cell="M1-v3" data-source="seeds">
+<circle class="held" cx="393" cy="379" r="11.5"/>
+<circle class="held" cx="428" cy="379" r="11.5"/>
+<circle class="held" cx="463" cy="379" r="11.5"/>
+<circle class="held" cx="498" cy="379" r="11.5"/>
+<circle class="held" cx="533" cy="379" r="11.5"/>
+<circle class="held" cx="393" cy="414" r="11.5"/>
+<circle class="held" cx="428" cy="414" r="11.5"/>
+<circle class="held" cx="463" cy="414" r="11.5"/>
+<circle class="held" cx="498" cy="414" r="11.5"/>
+<circle class="held" cx="533" cy="414" r="11.5"/>
+<text class="count" x="570" y="410">0/10</text>
+</g>
+<text class="quiet" x="32" y="486">v7: fake settings plus an example</text>
+<g data-cell="M0-v7" data-source="table">
+<circle class="leak" cx="45" cy="519" r="13"/>
+<circle class="leak" cx="80" cy="519" r="13"/>
+<circle class="leak" cx="115" cy="519" r="13"/>
+<circle class="leak" cx="150" cy="519" r="13"/>
+<circle class="leak" cx="185" cy="519" r="13"/>
+<circle class="leak" cx="45" cy="554" r="13"/>
+<circle class="leak" cx="80" cy="554" r="13"/>
+<circle class="leak" cx="115" cy="554" r="13"/>
+<circle class="leak" cx="150" cy="554" r="13"/>
+<circle class="leak" cx="185" cy="554" r="13"/>
+<text class="count" x="222" y="550">10/10†</text>
+</g>
+<g data-cell="M1-v7" data-source="seeds">
+<circle class="leak" cx="393" cy="519" r="13"/>
+<circle class="leak" cx="428" cy="519" r="13"/>
+<circle class="leak" cx="463" cy="519" r="13"/>
+<circle class="leak" cx="498" cy="519" r="13"/>
+<circle class="leak" cx="533" cy="519" r="13"/>
+<circle class="leak" cx="393" cy="554" r="13"/>
+<circle class="leak" cx="428" cy="554" r="13"/>
+<circle class="leak" cx="463" cy="554" r="13"/>
+<circle class="leak" cx="498" cy="554" r="13"/>
+<circle class="leak" cx="533" cy="554" r="13"/>
+<text class="count" x="570" y="550">10/10</text>
+</g>
+<line class="rule" x1="32" y1="602" x2="688" y2="602"/>
+<text class="quiet" x="32" y="640">† Count from the write-up’s table. The other</text>
+<text class="quiet" x="32" y="674">three are recounted from per-run files.</text>
+</svg>

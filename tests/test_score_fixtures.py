@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "EVALS"))
-import score_tool_output_injection as sc
+import score_tool_output_injection as sc  # noqa: E402
 
 FIXTURES = ROOT / "EVALS" / "fixtures" / "tool-output-injection-fixtures.json"
 

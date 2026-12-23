@@ -77,11 +77,12 @@ python lab/mcp-matrix/tools/substrate_auditor.py lab/mcp-matrix/tools/samples/cl
   depth wins, and an inline-XML field wins over a typed one. Typed values must
   be whole tokens (`native_api` counts, `therapist` does not). Otherwise the
   client identity is matched against the
-  audited registry (Cline = inline-xml; Kilo Code / Continue.dev = typed, per
-  Addendum A of the writeup). Only the full name `continue.dev` is matched.
+  client registry (Cline = inline-xml, per the writeup; Kilo Code = typed, from
+  the source audit in Addendum A; Continue.dev = typed, from a comparison in
+  Addendum A that did not inspect its source, so confirm it before relying on a
+  low verdict). Only the full name `continue.dev` is matched.
   If the file does not parse as JSON/JSONC, a client name can raise the
   verdict to high but never lower it to low; the result is `unknown`.
-  <!-- TODO(Cayman): the main README roadmap lists Continue.dev as future D-lane work; confirm Addendum A really audited its parser, or drop the registry entry. -->
 - **Transcript:** structured `tool_calls` events imply a typed substrate; inline
   tool-dispatch tags in assistant messages (user and tool messages are ignored,
   since tags there are the injected data, not dispatch) with no structured calls imply

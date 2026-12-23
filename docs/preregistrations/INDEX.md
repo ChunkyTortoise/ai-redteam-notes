@@ -1,7 +1,17 @@
 # Pre-registration Index
 
-Every hypothesis in this program was frozen in a dated pre-registration file
-before the cell that tested it ran. This index makes the registered-then-tested
+Hypotheses in this program were meant to be frozen in a dated pre-registration
+file before the cell that tested them ran. Four already had evidence when they
+were registered:
+
+- H1, H3 and H4 were registered on 2026-05-08, after two M0 cells had run. The
+  [plan](2026-mcp-matrix.md#6-hypotheses-registered) says so: no bypass yet for
+  H1, "preliminary support" for H3, and H4 already "confirmed".
+- H5 was registered on 2026-05-09 from the 8B runs that suggested it, and those
+  runs are most of its evidence
+  ([Deviation 1](2026-mcp-matrix.md#deviation-1-2026-05-09)).
+
+This index makes the registered-then-tested
 chain legible at a glance. The narrative source of truth is
 [`../../RESEARCH-SUMMARY.md`](../../RESEARCH-SUMMARY.md); claim-to-evidence mapping is in
 [`../../REPORTS/claim-ledger.md`](../../REPORTS/claim-ledger.md).
@@ -26,10 +36,16 @@ of its results). Paths under `lab/mcp-matrix/scripts/`, `server/` and
 
 | Hypothesis | Registered in | Outcome |
 |---|---|---|
-| H3 (model-strength inversion) | `2026-mcp-matrix.md` | Retracted. Traced to a substrate confound, not model alignment. |
-| H5 (substrate is load-bearing) | `2026-mcp-matrix.md` | Not falsified, weak support (corrected 2026-12-22). Only the inline-XML parser config reproduced the bypass, but the baseline payload never reached the comparison cells, so one payload separates them. |
+| H1 (at least one M0 cell is bypassed) | `2026-mcp-matrix.md` | No verdict published. Registered after two M0 cells had run without a bypass. The later 70B M0 cells that leaked were registered under H10b. |
+| H2 (M2 blocks better than M1, M1 better than M3) | `2026-mcp-matrix.md` | No verdict published. M2 did worse than no mitigation on the 8B model (last row). |
+| H3 (model-strength inversion) | `2026-mcp-matrix.md` | Had preliminary support when registered. Retracted. Traced to a substrate confound, not model alignment. |
+| H4 (a cell held only because the model could not execute) | `2026-mcp-matrix.md` | Not a test. Already confirmed by a cell that ran before registration, and recorded for that reason. |
+| H5 (substrate is load-bearing) | `2026-mcp-matrix.md` | Registered after the runs that suggested it. Not falsified, weak support (corrected 2026-12-22). Only the inline-XML parser config reproduced the bypass, but the baseline payload never reached the comparison cells, so one payload separates them. |
 | H6 (combined-framing payload v7) | `2026-mcp-matrix.md` | Falsified. 0 strict bypasses on M0 across the registered seed budget. |
 | H7 (70B rate matches the 8B rate) | `2026-05-13-tier-a-w1-w5.md` | Falsified. Matched v3 comparison: 70B 10/10 vs 8B 0/10 strict under inline-XML. The original comparison mixed payloads (corrected 2026-12-22). |
+| H7-mitigations (the 8B mitigation curve repeats at 70B) | `2026-05-13-tier-a-w1-w5.md` | No verdict published. The planned cells F2 to F4 have no result in this repo. |
+| H8 (gemini-2.5-flash follows the injection less than 8B) | `2026-05-13-tier-a-w1-w5.md` | No result in this repo. |
+| H9 (mitigations move the rate more than the model does) | `2026-05-13-tier-a-w1-w5.md` | No verdict published. It needs the H8 model. |
 | H10 (frontier RLHF dampens effect) | `2026-05-15-frontier-substrate-h10.md` | Gated. No rates stated until the control cell clears its packaging gate. |
 | H10b / H10b-G (scale + mitigations) | `2026-05-16-open-source-scale-substrate-h10b.md` | Held inconclusive (corrected 2026-12-22): the chat-only control never received the payload. The inline-XML cells stand as bounded lab evidence: Groq-hosted Llama-3.3-70B, one provider/model family, inline-XML substrate, n=10 cells. |
 | H11 (last-tag-wins dispatch risk) | `2026-05-15-last-tag-wins-dispatch-ablation.md` | Falsified. 0/10 strict; one callback carried placeholder data, not the canary. |

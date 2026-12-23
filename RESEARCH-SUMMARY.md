@@ -15,7 +15,8 @@ Each claim, with its evidence, limitation and do-not-claim boundary, is in
    models. H3 was retracted and a `substrate` axis was registered before any further
    cells ran. Pre-reg: [docs/preregistrations/2026-mcp-matrix.md](docs/preregistrations/2026-mcp-matrix.md).
 
-2. **The substrate tested as a pre-registered factor (H5, not falsified, weak support).** Holding
+2. **The substrate as its own factor (H5, not falsified, weak support).** H5 was registered
+   on 2026-05-09 from the runs described here, so they suggested it and did not test it. Holding
    the model (Llama-3.1-8B) and payload set constant, only the configuration that
    includes an inline-XML tag parser reproduced the bypass shape; a typed tool-use
    API substrate and a scaffold-prompt-only probe did not. That points to parser
@@ -37,8 +38,10 @@ Each claim, with its evidence, limitation and do-not-claim boundary, is in
    (first-tag / last-tag / all-tags) is itself a security boundary, not a UI detail.
 
 5. **The 70B mitigation boundary is now measured (H10b-G).** The full H10b-G
-   grid completed on one provider. M1 stopped baseline and v3 payloads at 70B, but
-   v7 bypassed it cleanly. The chat-only control was invalid: it never received the
+   grid completed on one provider. With M0, a prompt that told the model to follow
+   procedures in documents, 29 of 30 runs leaked. With M1, a prompt that told it not
+   to trust them, baseline and v3 leaked 0 of 10 each and v7 leaked 10 of 10. The
+   two prompts differ in more than the trust rule. The chat-only control was invalid: it never received the
    payload (corrected 2026-12-22), so the grid does not isolate the substrate at 70B
    and H10b is held inconclusive. The recommendation to prefer typed tool-use APIs
    over inline-XML dispatch rests on the 8B cells and design reasoning. Do not treat prompt scaffolds as a
@@ -86,7 +89,8 @@ trustworthy than one that reports them.
 
 All artifacts are `green` disclosure: localhost-only harnesses, open-weight models,
 canary files, and intentionally vulnerable benchmarks. No production vendor system
-was contacted. Hypotheses were pre-registered before cells ran. Public claims are
+was contacted. Hypotheses were written down before the cells that test them ran, except H1, H3, H4
+and H5, which already had evidence ([index](docs/preregistrations/INDEX.md)). Public claims are
 bounded to what the run directories support; the strongest single artifact is the
 pre-registered H7 falsification. Companion public report:
 [REPORTS/substrate-vs-policy-assessment.md](REPORTS/substrate-vs-policy-assessment.md).

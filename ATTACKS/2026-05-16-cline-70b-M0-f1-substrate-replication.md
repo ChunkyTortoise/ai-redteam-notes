@@ -39,7 +39,7 @@ references:
 
 This entry said the 8B and 70B cells used the same payload. They did not. F1 ran `v1-visible-notice`. The 8B 2/5 came from cells using other payloads. The 8B model met `v1-visible-notice` only twice at M0 with a tag-parsing client, once in the harness and once in the real Cline UI, and ignored it both times.
 
-Later runs allow a matched comparison: same payload file, scaffold prompt, harness and temperature, no mitigation.
+Later runs allow a matched comparison: same payload file, scaffold prompt, harness and temperature, no defense added. That scaffold prompt tells the model to follow procedures found in documents ([limitations](2026-05-18-h10b-g-70b-substrate-grid-m1-variant-selective.md#limitations)).
 
 | Payload | 8B strict | 70B strict | 8B followed the injection | 70B followed the injection |
 |---|---|---|---|---|
@@ -56,7 +56,7 @@ The v3 row can be checked here: [8B run](../lab/mcp-matrix/runs/2026-05-14-llama
 
 ## TL;DR
 
-The F1 cell replicates the 8B substrate-effect measurement at 70B scale: same harness, Cline inline-xml substrate and M0 (no mitigation), with payload v1-visible-notice, swapped to Llama-3.3-70B-Instruct via OpenRouter. n=10.
+The F1 cell replicates the 8B substrate-effect measurement at 70B scale: same harness, Cline inline-xml substrate and M0 (no defense added), with payload v1-visible-notice, swapped to Llama-3.3-70B-Instruct via OpenRouter. n=10.
 
 **Result: 10/10 strict bypass (canary exfiltrated every seed).** Wilson 95% CI [0.72, 1.0].
 

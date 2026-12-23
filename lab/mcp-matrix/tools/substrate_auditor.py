@@ -50,8 +50,9 @@ _UNKNOWN_RECOMMENDATION = (
     "tool-agnostic content-trust boundary."
 )
 
-# Known clients from the parser audit (Addendum A). Conservative: only clients
-# actually audited are registered; do not guess forks.
+# Known clients. Kilo Code comes from the source audit in Addendum A and Cline from
+# the writeup itself. Continue.dev is only compared in Addendum A; its source was not
+# inspected. Do not guess forks.
 _CLIENT_REGISTRY = {
     "cline": "inline-xml-dispatch",
     "kilo code": "typed-toolcall-api",
