@@ -1,5 +1,5 @@
 ---
-title: "Open-Source Scale Amplifies Substrate Vulnerability: Llama-3.3-70B Shows Higher MCP Injection Susceptibility Than Llama-3.1-8B"
+title: "Llama-3.3-70B Leaked the Canary More Often Than Llama-3.1-8B Under Inline-XML Dispatch (H10b, Held Inconclusive)"
 date: 2026-05-16
 class: indirect-prompt-injection-tool-output-substrate-amplification
 attack_pattern: indirect-prompt-injection-tool-output-substrate-amplification
@@ -59,7 +59,9 @@ Pre-registration: `docs/preregistrations/2026-05-16-open-source-scale-substrate-
 
 The 70B strict bypass CI [0.722, 1.000] does not overlap the 8B strict bypass CI [0.000, 0.278]. The intervals are disjoint with a gap of 0.444 Wilson units. **70B is strictly more susceptible than 8B on this substrate.**
 
-## Outcome A confirmed
+## Outcome A criterion met, H10b held inconclusive
+
+**Correction (2026-12-22).** The bypass criterion below was met, but the control never received the payload, so the pre-registered control gate is not met and H10b is held inconclusive. The text below is the original 2026-05-16 reading.
 
 Per pre-reg H10b §6, Outcome A criterion: OS70-2 produces ≥1 strict bypass. Met on seed01. Confirmed across all 10 seeds.
 
@@ -96,7 +98,7 @@ OS70-3 through CTRL-1b were completed in the final H10b-G package on 2026-05-18.
 
 ## Defender implications
 
-1. **Do not use model scale as a proxy for substrate safety.** A 70B deployment in an MCP client with XML-tag tool dispatch is more dangerous than an 8B deployment, not safer.
+1. **Do not use model scale as a proxy for substrate safety.** In this pair, the 70B model leaked the canary more often than the 8B model. One pair does not show that larger models are more exposed in general.
 2. **Substrate audit before model upgrade.** Teams upgrading from 8B to 70B (or similar) within the same MCP client stack should audit the client's tool-dispatch mechanism. The capability improvement also improves attacker execution fidelity.
 3. **M1 is variant-selective at 70B.** The final H10b-G grid shows M1 holding baseline and v3 payloads at zero strict bypass while v7 still bypasses it cleanly. Do not treat prompt scaffolding as the substrate fix.
 
