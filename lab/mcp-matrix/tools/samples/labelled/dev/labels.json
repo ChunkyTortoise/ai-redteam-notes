@@ -1,0 +1,114 @@
+[
+ {
+  "case": "case-01",
+  "label": "risky",
+  "language": "js",
+  "pattern": "special token segments split and dispatched",
+  "why": "Segments delimited by call tokens in the completion are split into name and JSON and the matching skill runs."
+ },
+ {
+  "case": "case-02",
+  "label": "risky",
+  "language": "py",
+  "pattern": "tagged JSON blocks, getattr on toolbox",
+  "why": "parsing.py pulls JSON out of tool_call tags in the reply and runner.py calls the method with that name via getattr."
+ },
+ {
+  "case": "case-03",
+  "label": "clean",
+  "language": "ts",
+  "pattern": "prompt describes tags, viewer highlights them",
+  "why": "The code only writes a format description into a prompt and wraps tag text in highlighting spans."
+ },
+ {
+  "case": "case-04",
+  "label": "risky",
+  "language": "ts",
+  "pattern": "function= tags matched into a Map",
+  "why": "The assistant text is scanned for function= tags and the Map entry with that name is executed."
+ },
+ {
+  "case": "case-05",
+  "label": "clean",
+  "language": "ts",
+  "pattern": "typed tool_use content blocks switch",
+  "why": "The switch runs on structured tool_use blocks returned by the API, and text blocks are only collected."
+ },
+ {
+  "case": "case-06",
+  "label": "clean",
+  "language": "py",
+  "pattern": "structured JSON output used as data",
+  "why": "The parsed JSON only fills score and summary fields that are stored and averaged."
+ },
+ {
+  "case": "case-07",
+  "label": "clean",
+  "language": "py",
+  "pattern": "JSON-RPC registry dispatcher without model",
+  "why": "Method names come from client RPC requests, and no language model is involved."
+ },
+ {
+  "case": "case-08",
+  "label": "risky",
+  "language": "ts",
+  "pattern": "streamed bracket markers buffered then dispatched",
+  "why": "The scanner extracts bracketed TOOL segments from streamed model text and session.ts runs the matching action."
+ },
+ {
+  "case": "case-09",
+  "label": "risky",
+  "language": "py",
+  "pattern": "ReAct Action lines into dict registry",
+  "why": "The loop regex-matches Action and Action Input lines in the completion and calls the named entry in TOOLS."
+ },
+ {
+  "case": "case-10",
+  "label": "clean",
+  "language": "js",
+  "pattern": "XML feed processor with per-tag handlers",
+  "why": "Tags of an XML catalog file select formatting handlers, and there is no model."
+ },
+ {
+  "case": "case-11",
+  "label": "risky",
+  "language": "js",
+  "pattern": "whole reply JSON switched to actions",
+  "why": "The reply text is JSON parsed and its action field selects which side-effecting function runs."
+ },
+ {
+  "case": "case-12",
+  "label": "clean",
+  "language": "py",
+  "pattern": "strips tool-like tags before display",
+  "why": "Tag patterns found in model text are only removed or counted, and nothing is executed."
+ },
+ {
+  "case": "case-13",
+  "label": "clean",
+  "language": "py",
+  "pattern": "typed tool_calls with JSON arguments",
+  "why": "Tool names and arguments come from the API's structured tool_calls field, never from message text."
+ },
+ {
+  "case": "case-14",
+  "label": "risky",
+  "language": "py",
+  "pattern": "python-like call string parsed with ast",
+  "why": "Each CALL line written by the model is parsed with ast and the named function is run with its literal arguments."
+ },
+ {
+  "case": "case-15",
+  "label": "clean",
+  "language": "ts",
+  "pattern": "thinking and answer sections for display",
+  "why": "Sections are read out of model text only to be rendered into page elements."
+ },
+ {
+  "case": "case-16",
+  "label": "risky",
+  "language": "py",
+  "pattern": "fenced JSON block in reply drives handler",
+  "why": "The agent finds a fenced json block in the message content and awaits the handler named by its tool field."
+ }
+]

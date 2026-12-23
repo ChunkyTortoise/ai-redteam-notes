@@ -51,6 +51,8 @@
 !/site/
 !/tests/
 /tests/*
+!/tests/test_folder_scan.py
+!/tests/test_source_scan.py
 !/tests/test_dispatch_demo.py
 !/tests/test_tally_seeds.py
 !/tests/test_substrate_auditor.py

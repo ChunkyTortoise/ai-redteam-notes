@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Defensive substrate auditor for MCP tool-output indirect prompt injection.
 
-Given an MCP client config (JSON / JSONC) or a captured transcript (JSONL),
-classify the tool-dispatch substrate and recommend a mitigation. Grounded in
+Given an MCP client config (JSON / JSONC), a captured transcript (JSONL) or a
+project folder, classify the tool-dispatch substrate and recommend a
+mitigation. For a folder it also reads the Python, JavaScript and TypeScript
+source (source_scan.py) and names the line that parses a call out of text and
+the line that runs it. Grounded in
 the Cline (inline-xml) vs Kilo Code (typed-toolcall-api) parser audit in
 WRITEUPS/2026-05-14-mcp-substrate-vs-policy.md (Addendum A) and the cross-scale
 comparison in Addendum B (one 70B model was exploited under inline-xml dispatch
@@ -12,17 +15,20 @@ This is a heuristic, not a guarantee. It flags a likely-risky substrate from
 declarative signals; it cannot prove the absence of an inline-XML dispatch path.
 Confirm against the client's actual dispatch code when the verdict matters.
 
-stdlib only (json, re, sys, argparse, pathlib) so it runs in CI and via
-`make audit` with no extra dependencies.
+Standard library only, so it runs in CI and via `make audit` with no extra
+dependencies.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 from pathlib import Path
 from typing import Any
+
+from source_scan import SUFFIXES, scan_sources
 
 CITATION = "WRITEUPS/2026-05-14-mcp-substrate-vs-policy.md (substrate-vs-policy; Addendum B: cross-scale)"
 
@@ -31,8 +37,8 @@ RECOMMENDATION = (
     "inline-XML tag dispatch; this removes the inline-tag dispatch vector. Do "
     "not rely on a larger model instead: the one 70B model tested under "
     "inline-XML was exploited (see Addendum B). If inline-XML cannot be replaced, apply a short "
-    "tool-agnostic content-trust boundary (the M1 mitigation under "
-    "lab/mcp-matrix/mitigations/) and do not enumerate tool names in the "
+    "tool-agnostic content-trust boundary (M1 in section 1 of "
+    "docs/preregistrations/2026-mcp-matrix.md) and do not enumerate tool names in the "
     "system prompt (the M2 tool-naming variant regressed versus no mitigation)."
 )
 
@@ -57,9 +63,6 @@ _CLIENT_REGISTRY = {
     "kilo code": "typed-toolcall-api",
     "kilocode": "typed-toolcall-api",
     "kilo": "typed-toolcall-api",
-    # Only the full name: the bare word "continue" also appears as an ordinary
-    # config value (for example "onError": "continue") and caused false lows.
-    "continue.dev": "typed-toolcall-api",
 }
 
 _XML_FIELD_KEYS = {
@@ -180,18 +183,9 @@ def _iter_string_fields(node: Any, depth: int = 0):
             yield from _iter_string_fields(item, depth + 1)
 
 
-def _classify_config(raw: str, path: Path) -> dict[str, str]:
-    lowered = raw.lower()
-    parsed: Any = None
-    parse_ok = True
-    try:
-        parsed = json.loads(_strip_jsonc(raw))
-    except (ValueError, TypeError):
-        parsed = None
-        parse_ok = False
-
-    # 1. Explicit dispatch field wins, at any nesting depth. If fields
-    # disagree, inline-XML wins because that path is the exploitable one.
+def _dispatch_field(parsed: Any, path: Path) -> dict[str, str] | None:
+    """An explicit dispatch field, at any nesting depth. If fields disagree,
+    inline-XML wins because that path is the exploitable one."""
     typed_hit: tuple[str, str] | None = None
     for k, v in _iter_string_fields(parsed):
         if not _is_dispatch_key(k):
@@ -202,10 +196,25 @@ def _classify_config(raw: str, path: Path) -> dict[str, str]:
                             f"explicit dispatch field {k!r}={v!r}", path)
         if typed_hit is None and _TYPED_VALUE_RE.search(vl):
             typed_hit = (k, v)
-    if typed_hit is not None:
-        k, v = typed_hit
-        return _verdict("config", "typed-toolcall-api",
-                        f"explicit dispatch field {k!r}={v!r}", path)
+    if typed_hit is None:
+        return None
+    k, v = typed_hit
+    return _verdict("config", "typed-toolcall-api", f"explicit dispatch field {k!r}={v!r}", path)
+
+
+def _classify_config(raw: str, path: Path) -> dict[str, str]:
+    lowered = raw.lower()
+    parsed: Any = None
+    parse_ok = True
+    try:
+        parsed = json.loads(_strip_jsonc(raw))
+    except (ValueError, TypeError):
+        parsed = None
+        parse_ok = False
+
+    # 1. Explicit dispatch field wins.
+    if verdict := _dispatch_field(parsed, path):
+        return verdict
 
     # 2. Known client identity. If the file did not parse, a name match is
     # only a substring of unstructured text, so it may raise risk but never
@@ -272,10 +281,12 @@ class UnreadableInput(Exception):
     """The input exists but is not readable UTF-8 text (binary, a directory)."""
 
 
-def audit_path(path: str | Path) -> dict[str, str]:
+def audit_path(path: str | Path) -> dict[str, Any]:
     p = Path(path)
     if not p.exists():
         raise FileNotFoundError(f"no such file: {p}")
+    if p.is_dir():
+        return audit_folder(p)
     try:
         raw = p.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError) as e:
@@ -283,6 +294,132 @@ def audit_path(path: str | Path) -> dict[str, str]:
     if p.suffix == ".jsonl" or _looks_like_jsonl(raw):
         return _classify_transcript(raw.splitlines(), p)
     return _classify_config(raw, p)
+
+
+# --- a project folder -------------------------------------------------------
+
+_CONFIG_SUFFIXES = (".json", ".jsonc", ".jsonl")
+_LOCK_FILES = {"package-lock.json", "npm-shrinkwrap.json", "composer.lock", "deno.lock"}
+_SKIP_FOLDERS = {"node_modules", "__pycache__", "venv", "env", "virtualenv", "site-packages",
+                 "dist", "build", "out", "target", "coverage", "vendor", "bower_components"}
+# Source this tool cannot read. It could hold the dispatcher, so it blocks "low".
+_OTHER_SOURCE = {".go", ".rs", ".java", ".kt", ".swift", ".rb", ".php", ".cs", ".c", ".cc", ".cpp", ".scala",
+                 ".ex", ".exs", ".lua", ".dart", ".vue", ".svelte", ".astro", ".ipynb", ".pyx", ".clj"}
+_MAX_BYTES = 1_000_000
+_CONFIG_HINT = re.compile(r"dispatch|parser|substrate|[\"']client[\"']", re.I)
+
+
+def _project_files(root: Path):
+    """(files to read, [(path, reason)] skipped, folders not entered)."""
+    files, skipped, folders = [], [], []
+
+    def failed(e: OSError):
+        skipped.append((Path(e.filename).relative_to(root).as_posix(), "folder could not be read"))
+
+    for here, dirs, names in os.walk(root, onerror=failed):
+        base = Path(here)
+        keep = []
+        for d in sorted(dirs):
+            full = base / d
+            rel = full.relative_to(root).as_posix()
+            if full.is_symlink():
+                skipped.append((rel, "symlink, not followed"))
+            elif d in _SKIP_FOLDERS or d.startswith(".") or (full / "pyvenv.cfg").exists():
+                folders.append(rel)
+            else:
+                keep.append(d)
+        dirs[:] = keep
+        for n in sorted(names):
+            full = base / n
+            rel, suffix = full.relative_to(root).as_posix(), full.suffix.lower()
+            if n in _LOCK_FILES or n.endswith((".d.ts", ".d.mts", ".d.cts")) or suffix not in {*SUFFIXES, *_CONFIG_SUFFIXES, *_OTHER_SOURCE}:
+                continue
+            if full.is_symlink():
+                skipped.append((rel, "symlink, not followed"))
+            elif suffix in _OTHER_SOURCE:
+                skipped.append((rel, f"{suffix} source is not supported"))
+            elif not full.is_file():
+                skipped.append((rel, "not a regular file"))
+            elif full.stat().st_size > _MAX_BYTES:
+                skipped.append((rel, f"larger than {_MAX_BYTES} bytes"))
+            else:
+                files.append(full)
+    return files, skipped, folders
+
+
+def _folder_config(raw: str, path: Path) -> dict[str, str] | None:
+    """A JSON file inside a project. Only dispatch fields and an exact `client`
+    value count: a package.json that merely mentions a client says nothing.
+    Returns None when the file could hold a dispatch field but does not parse."""
+    try:
+        parsed = json.loads(raw)
+    except ValueError:
+        try:
+            parsed = json.loads(re.sub(r",(\s*[}\]])", r"\1", _strip_jsonc(raw)))
+        except ValueError:
+            return None if _CONFIG_HINT.search(raw) else _verdict("config", "unknown", "not JSON", path)
+    if verdict := _dispatch_field(parsed, path):
+        return verdict
+    for k, v in _iter_string_fields(parsed):
+        if k.lower() == "client" and v.lower() in _CLIENT_REGISTRY:
+            return _verdict("config", _CLIENT_REGISTRY[v.lower()], f"client is {v!r} (parser audit, Addendum A)", path)
+    return _verdict("config", "unknown", "no dispatch field", path)
+
+
+def audit_folder(root: Path) -> dict[str, Any]:
+    files, skipped, folders = _project_files(root)
+    source = [f for f in files if f.suffix.lower() in SUFFIXES]
+    scan = scan_sources(root, source)
+    skipped += scan.unparsed
+    findings = [{"parse": f"{f.parse_path}:{f.parse_line}", "run": f"{f.run_path}:{f.run_line}", "why": f.why}
+                for f in scan.findings]
+    typed = list(scan.typed)
+    for f in files:
+        if f.suffix.lower() in SUFFIXES:
+            continue
+        rel = f.relative_to(root).as_posix()
+        try:
+            raw = f.read_text(encoding="utf-8-sig")
+        except (OSError, UnicodeDecodeError):
+            skipped.append((rel, "could not be read as UTF-8 text"))
+            continue
+        if f.suffix.lower() == ".jsonl" or _looks_like_jsonl(raw):
+            v = _classify_transcript(raw.splitlines(), f)
+        else:
+            v = _folder_config(raw, f)
+        if v is None:
+            skipped.append((rel, "did not parse as JSON"))
+        elif v["risk"] == "high":
+            findings.append({"parse": rel, "run": rel, "why": v["rationale"]})
+        elif v["risk"] == "low":
+            typed.append(rel)
+
+    checked = len(files) - len({p for p, _ in skipped} & {f.relative_to(root).as_posix() for f in files})
+    if not files and not skipped:
+        raise UnreadableInput(f"nothing to scan in {root}: no Python, JavaScript, TypeScript or JSON file")
+    if findings:
+        out = _verdict("project", "inline-xml-dispatch", f"{len(findings)} place(s) where text can pick the tool that runs", root)
+    elif typed and not skipped:
+        out = _verdict("project", "typed-toolcall-api",
+                       f"structured tool calls are read (first at {typed[0]}) and no tool call is parsed out of text", root)
+    elif typed:
+        out = _verdict("project", "unknown", f"structured tool calls are read, but {len(skipped)} file(s) were not checked", root)
+    else:
+        out = _verdict("project", "unknown", "no sign of either kind of dispatch in the files that were read", root)
+    out.update(files_scanned=checked, findings=findings, typed_evidence=typed,
+               skipped=[{"path": p, "reason": r} for p, r in skipped], folders_not_scanned=folders)
+    return out
+
+
+def _print_folder(result: dict[str, Any]) -> None:
+    for f in result["findings"]:
+        print(f"finding   : parsed at {f['parse']}, run at {f['run']}")
+        print(f"            {f['why']}")
+    print(f"scanned   : {result['files_scanned']} file(s)")
+    for s in result["skipped"]:
+        print(f"skipped   : {s['path']} ({s['reason']})")
+    if result["folders_not_scanned"]:
+        print(f"not opened: {', '.join(result['folders_not_scanned'])}")
 
 
 def _looks_like_jsonl(raw: str) -> bool:
@@ -300,8 +437,8 @@ def _looks_like_jsonl(raw: str) -> bool:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Audit an MCP client config or transcript for inline-XML dispatch risk.")
-    ap.add_argument("path", help="path to an MCP client config (JSON/JSONC) or a transcript (JSONL)")
+    ap = argparse.ArgumentParser(description="Audit an MCP client config, transcript or project folder for inline-XML dispatch risk.")
+    ap.add_argument("path", help="an MCP client config (JSON/JSONC), a transcript (JSONL) or a project folder")
     ap.add_argument("--json", action="store_true", help="emit the verdict as JSON")
     ap.add_argument("--strict", action="store_true",
                     help="also exit 1 when the substrate is unknown (for gating unreviewed clients)")
@@ -320,6 +457,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"substrate : {result['substrate']}")
         print(f"risk      : {result['risk']}")
         print(f"why       : {result['rationale']}")
+        if result["kind"] == "project":
+            _print_folder(result)
         print(f"recommend : {result['recommendation']}")
         print(f"reference : {result['citation']}")
 
