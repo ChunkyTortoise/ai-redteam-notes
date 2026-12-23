@@ -234,6 +234,99 @@ def test_typed_evidence_is_recorded(tmp_path, case, typed):
     assert bool(scan(tmp_path, {name: text}).typed) is typed
 
 
+# --- one label, many callers ------------------------------------------------
+
+SHARED_PY = '''import json
+def tidy(s):
+    return s.strip()
+def ask(llm, q):
+    return tidy(llm.complete(q))
+def serve(line):
+    req = json.loads(tidy(line))
+    HANDLERS[req["method"]](req["params"])
+'''
+SHARED_JS = '''const tidy = (s) => s.trim();
+export const ask = async (llm, q) => tidy(await llm.complete(q));
+export function serve(line) {
+  const req = JSON.parse(tidy(line));
+  handlers[req.method](req.params);
+}
+'''
+
+
+@pytest.mark.parametrize("name,text", [("a.py", SHARED_PY), ("a.js", SHARED_JS)])
+def test_model_text_does_not_leak_to_another_caller_of_a_helper(tmp_path, name, text):
+    assert hits(tmp_path, {name: text}) == []
+
+
+def test_a_shared_helper_still_carries_the_model_text_to_its_own_caller(tmp_path):
+    risky = '''def act(llm, q):
+    move = json.loads(tidy(llm.complete(q)))
+    TOOLS[move["tool"]](move["args"])
+'''
+    assert hits(tmp_path, {"a.py": SHARED_PY + risky}) == [("a.py", 10, "a.py", 11)]
+
+
+def test_a_shared_runner_is_reported_for_the_caller_that_parsed_model_text(tmp_path):
+    src = '''import json
+def run(name, args):
+    TOOLS[name](args)
+def cli(argv):
+    run(argv[1], argv[2:])
+def act(llm, q):
+    move = json.loads(llm.complete(q))
+    run(move["tool"], move["args"])
+'''
+    assert hits(tmp_path, {"a.py": src}) == [("a.py", 7, "a.py", 3)]
+
+
+def test_a_helper_with_many_different_callers_still_settles(tmp_path):
+    lines = ["import json", "def pick(d, depth=0):", "    if depth > 3:", "        return d",
+             "    return pick(d, depth + 1)"]
+    for i in range(30):
+        lines += [f"def act{i}(llm, q):", "    move = pick(json.loads(llm.complete(q)))",
+                  "    TOOLS[move['tool']](move['args'])"]
+    r = scan(tmp_path, {"a.py": "\n".join(lines) + "\n"})
+    assert r.unparsed == []
+    assert [f.run_line for f in r.findings] == [8 + 3 * i for i in range(30)]
+
+
+GENERIC = {
+    "a shell prompt and an HTTP response": ("a.py", '''import json
+PROMPT = "password prompt: "
+class Opener:
+    def handle(self, response):
+        d = json.loads(response)
+        return self.handlers[d["type"]](d)
+'''),
+    "an editor's completion window": ("a.py", '''import json
+def on_key(window, line):
+    """Show the completions for this line."""
+    d = json.loads(window.complete(line))
+    ACTIONS[d["command"]](line)
+'''),
+    "argparse choices": ("a.py", '''import json
+def fill(action):
+    d = json.loads(action.choices)
+    ACTIONS[d["command"]](d)
+'''),
+}
+
+
+@pytest.mark.parametrize("case", sorted(GENERIC))
+def test_everyday_names_are_not_model_text(tmp_path, case):
+    name, text = GENERIC[case]
+    assert hits(tmp_path, {name: text}) == []
+
+
+@pytest.mark.parametrize("read", [
+    "complete(prompt)", "complete(messages=history)", "r.choices[0].message.content", "r.candidates[0].text",
+])
+def test_model_text_is_known_from_the_call_itself(tmp_path, read):
+    src = f"import json\ndef act(r, prompt, history):\n    d = json.loads({read})\n    TOOLS[d['tool']](d)\n"
+    assert hits(tmp_path, {"a.py": src}) == [("a.py", 3, "a.py", 4)]
+
+
 # --- syntax the reader must survive -----------------------------------------
 
 def test_typescript_syntax_does_not_hide_the_finding(tmp_path):

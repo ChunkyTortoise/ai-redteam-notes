@@ -39,6 +39,7 @@ NONE = frozenset()
 # Labels kept per value and kind. Large projects would otherwise carry thousands.
 CAPS = {"T": 1, "M": 8, "F": 8, "I": 8, "C": 8, "N": 8, "fn": 40}
 MAX_ROUNDS = 40
+MAX_CONTEXTS = 16       # copies of one function told apart by call site; later calls share
 
 
 @dataclass(frozen=True)
@@ -103,8 +104,10 @@ _WEAK_TEXT = {"reply", "raw_reply", "response", "output", "raw_output", "respons
               "output_text", "answer", "responsetext", "replytext", "outputtext", "rawreply", "rawoutput",
               "raw_response", "rawresponse"}
 _EVIDENCE = _rx(r"(?<![a-z])(?:llm|openai|anthropic|claude|gpt|gemini|ollama|mistral|assistant|chatbot|"
-                r"system_?prompt|completions?|(?:language|scripted|chat)[ _]?model|model\.|prompts?(?![a-z]))")
-_REPLY_KEYS = {"choices", "candidates", "output_text", "generated_text", "outputText", "generatedText"}
+                r"system_?prompt|chat[ ._]?completions?|/completions?|(?:language|scripted|chat)[ _]?model|model\.)")
+_ASKED_WITH = {"prompt", "prompts", "messages", "conversation", "history"}     # arguments of a model call
+_REPLY_KEYS = {"output_text", "generated_text", "outputText", "generatedText"}
+_REPLY_LISTS = {"choices", "candidates"}           # everyday words: need `[0]`, or a file about a model
 
 # Structured fields. Reading these is the safe path, and so is parsing their arguments.
 _TYPED_KEYS = {"tool_calls", "toolCalls", "function_call", "functionCall", "tool_use", "toolUse",
@@ -238,6 +241,7 @@ class FuncInfo:
     def __init__(self, node, scope, cls):
         self.node, self.scope, self.cls = node, scope, cls
         self.ret, self.called = NONE, False
+        self.contexts = {}                 # copies of this function, by caller
         self.rel, self.serial = "", node.line
 
 
@@ -295,6 +299,10 @@ def _walk(node):
             yield n
             if not isinstance(n, (Func, Class)) or n is node:
                 stack.extend(reversed([getattr(n, f) for f in n.__dataclass_fields__]))
+
+
+def _param_names(node):
+    return [n.id for p in node.params for n in _walk(p.target) if isinstance(n, Name)]
 
 
 def _order(lab):
@@ -409,34 +417,37 @@ class Scanner:
                     self.declare(g, scope, cls)
 
     def add_func(self, node, scope, cls=None):
-        if node in self.func_of:
-            return self.func_of[node]
+        if (node, scope) in self.func_of:
+            return self.func_of[node, scope]
         info = FuncInfo(node, None, cls)
         info.rel, info.serial = scope.module.rel, len(scope.module.funcs)
-        self.dirty[info] = None
-        inner = Scope(scope.module, scope, cls or scope.cls, info)
-        info.scope = inner
-        self.func_of[node] = info
+        info.scope = Scope(scope.module, scope, cls or scope.cls, info)
+        self.func_of[node, scope] = info
         scope.module.funcs.append(info)
-        for p in node.params:
-            for n in _walk(p.target):
-                if isinstance(n, Name):
-                    inner.vars.setdefault(n.id, NONE)
         label = frozenset([("fn", info, None)])
         if cls is not None:
             cls.methods[node.name] = info
-            self.by_method.setdefault(node.name, []).append(info)
+            known = self.by_method.setdefault(node.name, [])
+            if all(f.node is not node for f in known):
+                known.append(info)
         elif node.name and not node.name.startswith("<"):
             scope.vars[node.name] = scope.vars.get(node.name, NONE) | label
-        self.declare(node.body, inner)
+        self.open_body(info)
         return info
 
+    def open_body(self, info):
+        """Make the parameters and nested functions of `info` known, and queue its body."""
+        self.dirty[info] = None
+        for name in _param_names(info.node):
+            info.scope.vars.setdefault(name, NONE)
+        self.declare(info.node.body, info.scope)
+
     def add_class(self, node, scope):
-        if node in self.class_of:
-            return self.class_of[node]
+        if (node, scope) in self.class_of:
+            return self.class_of[node, scope]
         info = ClassInfo(node, scope.module, Scope(scope.module, scope))
         info.scope.cls = info
-        self.class_of[node] = info
+        self.class_of[node, scope] = info
         if node.name:
             scope.vars[node.name] = frozenset([("C", info)])
         self.declare(node.body, info.scope, info)
@@ -622,7 +633,7 @@ class Scanner:
             out.discard(("T",))
         if key in ("length", "size"):
             return NONE
-        if key in _REPLY_KEYS and not parsed:
+        if (key in _REPLY_KEYS or key in _REPLY_LISTS and scope.module.evidence) and not parsed:
             out.add(("T",))
         if _named_model_text(key) and not parsed:
             out.add(("T",))
@@ -682,6 +693,8 @@ class Scanner:
         if isinstance(e.key, Lit):
             if e.key.value is not None:
                 return self.read_field(base, e.key.value, e.line, scope)
+            if _key_name(e.base) in _REPLY_LISTS and not any(lab[0] == "M" for lab in base):
+                base |= {("T",)}
             return frozenset((lab[0], lab[1], None) if lab[0] == "fn" else lab for lab in base)
         return self.look_up(base, self.ev(e.key, scope), e.base)
 
@@ -850,7 +863,10 @@ class Scanner:
 
     def is_model_call(self, e, chain, last, scope):
         words = set(_words(last))
-        if last in _MODEL_WORD | {"model"} or (_MODEL_CALL.match(last) and scope.module.evidence):
+        if last in _MODEL_WORD | {"model"}:
+            return True
+        if _MODEL_CALL.match(last) and (scope.module.evidence or _ASKED_WITH & {
+                w for name in [*map(_key_name, e.args), *(k for k, _ in e.kwargs)] for w in _words(name)}):
             return True
         if words & _MODEL_WORD and words & (_MODEL_VERB | {"complete", "generate", "chat"}):
             return True
@@ -867,24 +883,58 @@ class Scanner:
 
     def call_function(self, f, e, args, kwargs, offset, scope):
         params = f.node.params[offset:]
-        f.called = True
-        spread = NONE
+        given, spread = [], NONE           # (parameter, labels, constant strings)
         for i, a in enumerate(args):
             if i < len(params):
-                self.pass_arg(f, params[i], a, self.lits(e.args[i], scope))
+                given.append((params[i], a, self.lits(e.args[i], scope)))
             elif params:
-                self.pass_arg(f, params[-1], a, NONE)
+                given.append((params[-1], a, NONE))
         named = {p.name: p for p in params if p.name}
         for (k, v), (_, node) in zip(kwargs, e.kwargs):
             if k in named:
-                self.pass_arg(f, named[k], v, self.lits(node, scope))
+                given.append((named[k], v, self.lits(node, scope)))
             elif k is None:
                 spread |= v
         if spread:
-            for p in params:
-                self.pass_arg(f, p, self.fields(spread, p.name) if p.name else spread, NONE)
-        self.readers.setdefault((id(f), "ret"), {})[self.current] = True
-        return f.ret
+            given += [(p, self.fields(spread, p.name) if p.name else spread, NONE) for p in params]
+        return self.enter(f, given, e)
+
+    def enter(self, f, given, site=None):
+        """Run `f` with these arguments and return what it gives back to this caller.
+
+        Arguments that carry T, M or F go to a copy of the function kept for this
+        call site, so a helper shared by the whole project hands a label back only
+        to callers that passed one. Everything else is shared by all copies.
+        """
+        f.called = True
+        marked = [(p, frozenset(lab for lab in labels if lab[0] in "TMF")) for p, labels, _ in given]
+        marked = [(p, labels) for p, labels in marked if labels]
+        target = self.context(f, marked, site) if marked else f
+        for p, labels, lits in given:
+            rest = frozenset(lab for lab in labels if lab[0] not in "TMF")
+            if rest or lits:
+                for g in (f, *f.contexts.values()):
+                    self.pass_arg(g, p, rest, lits)
+        for p, labels in marked:
+            self.pass_arg(target, p, labels, NONE)
+        self.readers.setdefault((id(target), "ret"), {})[self.current] = True
+        return target.ret
+
+    def context(self, f, marked, site):
+        kinds = frozenset((id(p), lab[0]) for p, labels in marked for lab in labels)
+        key = (site, kinds)
+        if key not in f.contexts and len(f.contexts) >= MAX_CONTEXTS:
+            key = (None, kinds)
+        if key not in f.contexts:
+            g = f.contexts[key] = FuncInfo(f.node, None, f.cls)
+            g.rel, g.serial, g.called = f.rel, f.serial, True
+            g.scope = Scope(f.scope.module, f.scope.parent, f.scope.cls, g)
+            for name in _param_names(f.node):
+                g.scope.vars[name] = frozenset(lab for lab in f.scope.vars[name] if lab[0] not in "TMF")
+                if name in f.scope.lits:
+                    g.scope.lits[name] = f.scope.lits[name]
+            self.open_body(g)
+        return f.contexts[key]
 
     def pass_arg(self, f, param, labels, lits):
         if isinstance(param.target, Name):
@@ -986,11 +1036,7 @@ class Scanner:
     def give(self, callbacks, labels):
         out = NONE
         for f in callbacks:
-            f.called = True
-            for p in f.node.params:
-                self.pass_arg(f, p, labels, NONE)
-            self.readers.setdefault((id(f), "ret"), {})[self.current] = True
-            out |= f.ret
+            out |= self.enter(f, [(p, labels, NONE) for p in f.node.params])
         return out
 
     def compared_marks(self, f):
@@ -1112,7 +1158,7 @@ class Scanner:
                 self.ev(s, scope)
 
     def st_Class(self, s, scope):
-        info = self.class_of.get(s) or self.add_class(s, scope)
+        info = self.add_class(s, scope)
         for x in s.body:
             if isinstance(x, Assign) and isinstance(x.target, Name):
                 self.put(info.attrs, x.target.id, self.ev(x.value, info.scope))
