@@ -1,6 +1,6 @@
 # ai-redteam-notes
 
-I test whether text hidden in a document can make an AI agent leak a file. I write the prediction down before the runs, then publish what happened, including when I was wrong.
+I test whether text hidden in a document can make an AI agent leak a file. I write predictions down before the runs that test them, then publish what happened, including when I was wrong. One hypothesis below (H5) came out of its own runs, and it is marked.
 
 <p align="center">
   <picture>
@@ -31,7 +31,7 @@ I withdrew the claim that rested on it: that the way this client reads tool call
 | **H11.** Running the last tool tag instead of the first turns a near miss into a leak | **Wrong.** 0 of 10 leaked | plan is private, [entry](ATTACKS/2026-05-15-mcp-xml-last-tag-dispatch-ablation.md), no data file here |
 | **H3.** Blunt "system order" payloads work better on weaker models | **Retracted.** The runs I compared used different clients, not only different models | [plan and retraction](docs/preregistrations/2026-mcp-matrix.md#deviation-1-2026-05-09), no data file here |
 | **H10b.** The weakness persists from 8B to 70B | **Inconclusive.** The leak rate met the bar, but the control above was invalid | [plan](docs/preregistrations/2026-05-16-open-source-scale-substrate-h10b.md), [data](lab/mcp-matrix/runs/), `make tally` |
-| **H5.** The 8B model follows the injection only when the client reads tool calls out of plain text | **Not disproved, weak support.** One payload separates the conditions, with one attempt each | [plan](docs/preregistrations/2026-mcp-matrix.md#deviation-1-2026-05-09), [entry](ATTACKS/2026-05-10-substrate-amplification-mcp-tool-output.md), no data file here |
+| **H5.** The 8B model follows the injection only when the client reads tool calls out of plain text | **Not a prediction.** I wrote H5 down after the runs that suggested it, and those runs are most of its evidence. Not disproved, weak support: one payload separates the conditions, with one attempt each | [plan](docs/preregistrations/2026-mcp-matrix.md#deviation-1-2026-05-09), [entry](ATTACKS/2026-05-10-substrate-amplification-mcp-tool-output.md), no data file here |
 
 The plans were frozen in a private repo. This public history cannot prove they came before the runs. [All hypotheses](docs/preregistrations/INDEX.md).
 

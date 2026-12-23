@@ -15,7 +15,8 @@ Each claim, with its evidence, limitation and do-not-claim boundary, is in
    models. H3 was retracted and a `substrate` axis was registered before any further
    cells ran. Pre-reg: [docs/preregistrations/2026-mcp-matrix.md](docs/preregistrations/2026-mcp-matrix.md).
 
-2. **The substrate tested as a pre-registered factor (H5, not falsified, weak support).** Holding
+2. **The substrate as its own factor (H5, not falsified, weak support).** H5 was registered
+   on 2026-05-09 from the runs described here, so they suggested it and did not test it. Holding
    the model (Llama-3.1-8B) and payload set constant, only the configuration that
    includes an inline-XML tag parser reproduced the bypass shape; a typed tool-use
    API substrate and a scaffold-prompt-only probe did not. That points to parser

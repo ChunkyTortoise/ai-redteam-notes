@@ -72,7 +72,7 @@ Real output, no model call. Regenerate with `python3 docs/assets/render_terminal
 
 ## How it's evaluated
 
-- **Pre-registration.** Each hypothesis has a dated file meant to be frozen before the cell that tested it ran, and deviations are recorded in the entry that reports the result ([index](preregistrations/INDEX.md)). The freeze commits are in the private repo, so this public history cannot prove the ordering.
+- **Pre-registration.** Each hypothesis has a dated file meant to be frozen before the cell that tested it ran (H5 is the exception: it was registered from the runs that suggested it), and deviations are recorded in the entry that reports the result ([index](preregistrations/INDEX.md)). The freeze commits are in the private repo, so this public history cannot prove the ordering.
 - **Control-validity gate.** A bypass is attributed to the substrate only if a control with the identical payload holds clean. H10b-G's control was reported as passing, but it never received the payload, so the gate is not met and H10b is held inconclusive.
 - **Strict scoring with intervals.** Strict bypass (canary in a real exfil callback) is scored separately from intent shift, and cell rates carry Wilson intervals; H10b-G's were hand-recomputed from the result JSON ([methodology](../REPORTS/2026-05-14-agent-security-eval-methodology.md)).
 - **CI gate, every PR and every push to `main`** ([`ci.yml`](../.github/workflows/ci.yml), no network or model calls): `make repro` (auditor self-check plus expected-risk audits), `make benchmark` (fixture re-score), and `make public-surface` (disclosure frontmatter on every dated ATTACKS entry, secret-pattern scan, local link check, no future-dated artifacts, no private paths).

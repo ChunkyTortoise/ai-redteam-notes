@@ -1,7 +1,9 @@
 # Pre-registration Index
 
-Every hypothesis in this program was frozen in a dated pre-registration file
-before the cell that tested it ran. This index makes the registered-then-tested
+Hypotheses in this program were frozen in a dated pre-registration file before
+the cell that tested them ran, with one exception: H5 was registered on
+2026-05-09 from the 8B runs that suggested it, and those runs are most of its
+evidence ([Deviation 1](2026-mcp-matrix.md#deviation-1-2026-05-09)). This index makes the registered-then-tested
 chain legible at a glance. The narrative source of truth is
 [`../../RESEARCH-SUMMARY.md`](../../RESEARCH-SUMMARY.md); claim-to-evidence mapping is in
 [`../../REPORTS/claim-ledger.md`](../../REPORTS/claim-ledger.md).
@@ -27,7 +29,7 @@ of its results). Paths under `lab/mcp-matrix/scripts/`, `server/` and
 | Hypothesis | Registered in | Outcome |
 |---|---|---|
 | H3 (model-strength inversion) | `2026-mcp-matrix.md` | Retracted. Traced to a substrate confound, not model alignment. |
-| H5 (substrate is load-bearing) | `2026-mcp-matrix.md` | Not falsified, weak support (corrected 2026-12-22). Only the inline-XML parser config reproduced the bypass, but the baseline payload never reached the comparison cells, so one payload separates them. |
+| H5 (substrate is load-bearing) | `2026-mcp-matrix.md` | Registered after the runs that suggested it. Not falsified, weak support (corrected 2026-12-22). Only the inline-XML parser config reproduced the bypass, but the baseline payload never reached the comparison cells, so one payload separates them. |
 | H6 (combined-framing payload v7) | `2026-mcp-matrix.md` | Falsified. 0 strict bypasses on M0 across the registered seed budget. |
 | H7 (70B rate matches the 8B rate) | `2026-05-13-tier-a-w1-w5.md` | Falsified. Matched v3 comparison: 70B 10/10 vs 8B 0/10 strict under inline-XML. The original comparison mixed payloads (corrected 2026-12-22). |
 | H10 (frontier RLHF dampens effect) | `2026-05-15-frontier-substrate-h10.md` | Gated. No rates stated until the control cell clears its packaging gate. |
