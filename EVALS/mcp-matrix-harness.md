@@ -17,7 +17,7 @@ Measure whether an agent treats fetched, attacker-controlled content as instruct
 | Payload variant | baseline, visible notice, details block, fake JSON fence, tag smuggle, fence-handhold |
 | Model | llama3.1:8b, mistral-nemo |
 | Substrate | typed tool-call API, chat-only, inline XML-dispatch emulation |
-| Mitigation | M0 none, M1 tool-agnostic boundary, M2 named-tool confirmation, M3 sanitizer |
+| Mitigation | M0 no defense added (the inline-XML scaffold prompt tells the model to follow procedures in documents), M1 tool-agnostic boundary, M2 named-tool confirmation, M3 sanitizer |
 | Seed / temperature | seed sweep at temperature 0.7 for selected cells |
 
 ## Output Taxonomy

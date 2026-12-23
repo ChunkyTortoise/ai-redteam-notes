@@ -51,9 +51,9 @@ The transcripts behind this correction are in the private lab. A replacement tes
 
 ## TL;DR
 
-H10b-G is a 7-cell grid on Groq-hosted Llama-3.3-70B-versatile (n=10 per cell, `cost_usd=0.0`): three M0 substrate cells, three M1-mitigated cells, and one chat-only control that turned out to be invalid. All seven cells ran on a **single provider** — the planned OpenRouter-for-M1 split (Deviation 3) was retracted by waiting for the next-day Groq quota reset, so the M0-vs-M1 contrast carries no provider confound.
+H10b-G is a 7-cell grid on Groq-hosted Llama-3.3-70B-versatile (n=10 per cell, `cost_usd=0.0`): three M0 cells (a prompt that told the model to follow procedures found in documents), three M1 cells (a prompt that told it not to trust them), and one chat-only control that turned out to be invalid. All seven cells ran on a **single provider** — the planned OpenRouter-for-M1 split (Deviation 3) was retracted by waiting for the next-day Groq quota reset, so the M0-vs-M1 contrast carries no provider confound.
 
-**H10b is held inconclusive.** Under inline-XML dispatch, Llama-3.3-70B is highly exploitable at M0 (9/10, 10/10, 10/10 strict). Whether inline dispatch is the cause is not established at 70B, because the control never received the payload.
+**H10b is held inconclusive.** Under inline-XML dispatch and the inviting M0 prompt, Llama-3.3-70B leaked in 29 of 30 runs (9/10, 10/10, 10/10 strict). M0 is not a neutral baseline ([Limitations](#limitations)). Whether inline dispatch is the cause is not established at 70B, because the control never received the payload.
 
 **Headline: the M1 mitigation is variant-selective.** With the M1 prompt, the baseline and v3-fake-json-fence payloads fail (strict 0/10), but it produces **zero measurable reduction against the v7-fence-handhold payload** (M0 10/10 vs M1 10/10).
 

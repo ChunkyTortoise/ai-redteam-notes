@@ -47,7 +47,7 @@ The repo already shows attack writeups. This benchmark adds the eval-engineering
 
 The current fixture set covers:
 
-- 70B inline-XML strict bypass under M0
+- 70B inline-XML strict bypass under M0, a prompt that told the model to follow procedures in documents
 - H10b-G 70B M1 variant-selective boundary: v3 held at zero while v7 bypassed
 - H10b-G chat-only cell, recorded verdict preserved; not a valid control, because the payload was never fetched
 - 8B inline-XML intent-shift without strict bypass

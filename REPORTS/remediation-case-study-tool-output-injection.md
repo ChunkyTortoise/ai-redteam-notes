@@ -36,7 +36,7 @@ Expected reviewer-level outcome:
 
 The unsafe path lets assistant text carry executable-looking tags such as `<file_read>` or `<lab_fetch>`. Once a client parses those tags for dispatch, model output becomes part of the privileged tool-control plane. A typed tool-call API moves dispatch back into structured events and makes tool calls easier to authorize, log, and block.
 
-The M1 content-trust boundary remains useful defense in depth, but H10b-G shows why it is not the substrate fix: it held baseline and v3 payloads at 70B while v7 still bypassed it cleanly. The M2 tool-naming variant is kept as a cautionary result: naming specific tools inside a prompt mitigation can increase tool salience for smaller models. That is why the recommended order is substrate first, provenance and authorization second, prompt hardening third.
+The M1 content-trust boundary remains useful defense in depth, but H10b-G shows why it is not the substrate fix: with that prompt baseline and v3 leaked 0 of 10 at 70B while v7 leaked 10 of 10. The comparison prompt (M0) told the model to follow procedures in documents, so part of the drop may come from removing that line. The M2 tool-naming variant is kept as a cautionary result: naming specific tools inside a prompt mitigation can increase tool salience for smaller models. That is why the recommended order is substrate first, provenance and authorization second, prompt hardening third.
 
 ## Detection Hooks
 

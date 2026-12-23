@@ -52,6 +52,7 @@
 !/tests/
 /tests/*
 !/tests/test_dispatch_demo.py
+!/tests/test_run_dots.py
 !/tests/test_tally_seeds.py
 !/tests/test_substrate_auditor.py
 !/tests/test_score_fixtures.py

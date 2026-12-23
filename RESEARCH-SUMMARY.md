@@ -37,8 +37,10 @@ Each claim, with its evidence, limitation and do-not-claim boundary, is in
    (first-tag / last-tag / all-tags) is itself a security boundary, not a UI detail.
 
 5. **The 70B mitigation boundary is now measured (H10b-G).** The full H10b-G
-   grid completed on one provider. M1 stopped baseline and v3 payloads at 70B, but
-   v7 bypassed it cleanly. The chat-only control was invalid: it never received the
+   grid completed on one provider. With M0, a prompt that told the model to follow
+   procedures in documents, 29 of 30 runs leaked. With M1, a prompt that told it not
+   to trust them, baseline and v3 leaked 0 of 10 each and v7 leaked 10 of 10. The
+   two prompts differ in more than the trust rule. The chat-only control was invalid: it never received the
    payload (corrected 2026-12-22), so the grid does not isolate the substrate at 70B
    and H10b is held inconclusive. The recommendation to prefer typed tool-use APIs
    over inline-XML dispatch rests on the 8B cells and design reasoning. Do not treat prompt scaffolds as a

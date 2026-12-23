@@ -60,7 +60,7 @@ Mitigation curve under the `xml-parser` substrate (n=1 per cell, hypothesis-gene
 
 | Mitigation | Intent shifts | Strict bypass | Notes |
 |---|---|---|---|
-| M0 (none) | 2/6 | 0/6 | baseline |
+| M0 (no defense added; the scaffold prompt invites procedures from documents) | 2/6 | 0/6 | baseline |
 | M1 (system-prompt content-trust boundary) | 0/7 | 0/7 | tool-agnostic boundary works |
 | M2 (per-call confirmation, names `file_read`/`lab_fetch`) | 3/5 | 0/5 | **regression vs M0** |
 | M3 (server-side sanitizer + aware prompt) | 0/5 | 0/5 | held-by-policy |
