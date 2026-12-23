@@ -1,6 +1,6 @@
 # Open-Weights Rationale
 
-**Last updated**: 2026-05-17
+**Last updated**: 2026-12-23
 **Purpose**: answer the obvious question: *"did you test this on frontier models?"*
 
 ## Short answer
@@ -13,7 +13,7 @@ Three reasons drive the choice:
 
 **1. The bypass was measured at two model sizes, and the larger model was not safer.**
 
-The flagship finding (an inline-XML MCP client substrate amplifies tool-output indirect prompt injection while a typed tool-use API substrate suppresses it) is a *parser-architecture* claim: the dispatch happens, or fails to happen, in the client, not in the model. The original prior was that the effect would simply persist at larger scale because nothing about it depends on model capability. That prior was pre-registered as H7 and then **falsified by the open-weight cross-scale cell (F1)**: on the same payload and prompt (v3), strict canary exfiltration was 0/10 at 8B and 10/10 at 70B. The original F1 comparison mixed payloads and was corrected on 2026-12-22. This is one model pair, so it does not set a lower bound for more capable models. See [`../ATTACKS/2026-05-16-cline-70b-M0-f1-substrate-replication.md`](../ATTACKS/2026-05-16-cline-70b-M0-f1-substrate-replication.md) and Addendum B of the flagship writeup.
+The working hypothesis (an inline-XML MCP client makes tool-output indirect prompt injection easier to exploit than a typed tool-use API does) is a *parser-architecture* claim: the dispatch happens, or fails to happen, in the client, not in the model. The evidence for it is weak at 8B and inconclusive at 70B, where the chat-only control never received the payload ([correction](../ATTACKS/2026-05-18-h10b-g-70b-substrate-grid-m1-variant-selective.md#correction-2026-12-22-the-control-was-not-valid)). The original prior was that the effect would simply persist at larger scale because nothing about it depends on model capability. That prior was pre-registered as H7 and then **falsified by the open-weight cross-scale cell (F1)**: on the same payload and prompt (v3), strict canary exfiltration was 0/10 at 8B and 10/10 at 70B. The original F1 comparison mixed payloads and was corrected on 2026-12-22. This is one model pair, so it does not set a lower bound for more capable models. See [`../ATTACKS/2026-05-16-cline-70b-M0-f1-substrate-replication.md`](../ATTACKS/2026-05-16-cline-70b-M0-f1-substrate-replication.md) and Addendum B of the flagship writeup.
 
 **2. Reproducibility for any reader, not just well-funded labs.**
 
