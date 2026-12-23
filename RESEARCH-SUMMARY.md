@@ -89,7 +89,8 @@ trustworthy than one that reports them.
 
 All artifacts are `green` disclosure: localhost-only harnesses, open-weight models,
 canary files, and intentionally vulnerable benchmarks. No production vendor system
-was contacted. Hypotheses were pre-registered before cells ran. Public claims are
+was contacted. Hypotheses were written down before the cells that test them ran, except H1, H3, H4
+and H5, which already had evidence ([index](docs/preregistrations/INDEX.md)). Public claims are
 bounded to what the run directories support; the strongest single artifact is the
 pre-registered H7 falsification. Companion public report:
 [REPORTS/substrate-vs-policy-assessment.md](REPORTS/substrate-vs-policy-assessment.md).

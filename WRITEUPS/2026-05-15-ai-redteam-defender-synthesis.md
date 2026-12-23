@@ -125,7 +125,7 @@ Future work, in priority order: (1) H10 frontier substrate replication once API 
 
 ## Methodology callout: pre-registration and retraction
 
-> Every quantitative cell in this portfolio was pre-registered before it ran. Hypotheses were committed with explicit falsifiers in `docs/preregistrations/`. When data did not support a hypothesis, it was **retracted in writing**, in the same document that supplied the replacement:
+> Hypotheses H1, H3, H4 and H5 already had evidence when they were registered, so not every quantitative cell was pre-registered before it ran (corrected 2026-12-23, [index](../docs/preregistrations/INDEX.md)). Hypotheses were committed with explicit falsifiers in `docs/preregistrations/`. When data did not support a hypothesis, it was **retracted in writing**, in the same document that supplied the replacement:
 >
 > - **H3 retracted** (model-strength inversion) — the supporting evidence compared two different substrates; continuing to claim it would have been confounded. The retraction was committed and dated 2026-05-09 (Deviation 1), before any downstream substrate cell ran.
 > - **H6 falsified** (combined-framing strict bypass) — 0/5 strict bypasses against its own pre-registered ≥1 criterion.
