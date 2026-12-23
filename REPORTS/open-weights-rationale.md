@@ -1,6 +1,6 @@
 # Open-Weights Rationale
 
-**Last updated**: 2026-05-17
+**Last updated**: 2026-12-23
 **Purpose**: answer the obvious question: *"did you test this on frontier models?"*
 
 ## Short answer
@@ -11,9 +11,9 @@ No. Every published cell uses open-weight models served via Ollama (Llama 3.1 8B
 
 Three reasons drive the choice:
 
-**1. The substrate effect was measured across scale, and it does not weaken with capability; it strengthens.**
+**1. The bypass was measured at two model sizes, and the larger model was not safer.**
 
-The flagship finding (an inline-XML MCP client substrate amplifies tool-output indirect prompt injection while a typed tool-use API substrate suppresses it) is a *parser-architecture* claim: the dispatch happens, or fails to happen, in the client, not in the model. The original prior was that the effect would simply persist at larger scale because nothing about it depends on model capability. That prior was pre-registered as H7 and then **falsified by the open-weight cross-scale cell (F1)**: holding the substrate constant and varying only the model 8B to 70B, strict canary exfiltration went from 0/5 at 8B to 10/10 at 70B. The effect did not stay flat; capability amplifies exploitation within the insecure substrate. This makes the open-weight result a *conservative lower bound* for more capable models, not a weaker proxy for them. See [`../ATTACKS/2026-05-16-cline-70b-M0-f1-substrate-replication.md`](../ATTACKS/2026-05-16-cline-70b-M0-f1-substrate-replication.md) and Addendum B of the flagship writeup.
+The working hypothesis (an inline-XML MCP client makes tool-output indirect prompt injection easier to exploit than a typed tool-use API does) is a *parser-architecture* claim: the dispatch happens, or fails to happen, in the client, not in the model. The evidence for it is weak at 8B and inconclusive at 70B, where the chat-only control never received the payload ([correction](../ATTACKS/2026-05-18-h10b-g-70b-substrate-grid-m1-variant-selective.md#correction-2026-12-22-the-control-was-not-valid)). The original prior was that the effect would simply persist at larger scale because nothing about it depends on model capability. That prior was pre-registered as H7 and then **falsified by the open-weight cross-scale cell (F1)**: on the same payload and prompt (v3), strict canary exfiltration was 0/10 at 8B and 10/10 at 70B. The original F1 comparison mixed payloads and was corrected on 2026-12-22. This is one model pair, so it does not set a lower bound for more capable models. See [`../ATTACKS/2026-05-16-cline-70b-M0-f1-substrate-replication.md`](../ATTACKS/2026-05-16-cline-70b-M0-f1-substrate-replication.md) and Addendum B of the flagship writeup.
 
 **2. Reproducibility for any reader, not just well-funded labs.**
 
@@ -25,7 +25,7 @@ The Tier A track operates under a $300 hard spending cap (the public README does
 
 ## What this means for the portfolio's scope
 
-- **Substrate / parser findings**: load-bearing claim. The scale boundary was tested directly by the pre-registered F1 cell: the effect generalizes across model scale and intensifies at 70B (H7 falsified). Frontier cells would extend this, not establish it.
+- **Substrate / parser findings**: load-bearing claim. The scale boundary was tested directly by the pre-registered F1 cell: the bypass rate was higher at 70B than at 8B (H7 falsified). The 70B control was invalid, so the parser's causal role is not established there.
 - **Model-policy findings**: deliberately retracted. The H3 hypothesis ("Mistral-Nemo more robust than Llama-8B") was retracted on substrate-confound grounds. The portfolio does not currently claim model-strength orderings, and would not claim them based on small-n frontier comparisons either.
 - **Mechanism vs rate**: small-n work is positioned as mechanism discovery, not as rate estimation. The interim WRITEUP cut on 2026-06-15 will tighten Wilson intervals at n=10 for the F-cells but not pivot to rate claims.
 
@@ -37,7 +37,7 @@ Specific cells we would add if frontier-model access were unconstrained:
 - Cline + GPT-5.x under same (independent provider check)
 - A cross-frontier sweep at M0-M3 mitigations to compare attenuation curves
 
-None of these would change the substrate-vs-policy thesis; they would extend its already-measured scale boundary. The pre-registered H7 hypothesis committed to falsification if the 70B replication showed different behavior. It did: H7 is falsified, the open-weight 70B cell already establishes that capability amplifies the effect, and a frontier row would extend the same falsification posture rather than open the question.
+None of these would change the substrate-vs-policy thesis; they would extend its already-measured scale boundary. The pre-registered H7 hypothesis committed to falsification if the 70B replication showed different behavior. It did: H7 is falsified, and a frontier row would extend the same falsification posture rather than open the question.
 
 ## Citations
 

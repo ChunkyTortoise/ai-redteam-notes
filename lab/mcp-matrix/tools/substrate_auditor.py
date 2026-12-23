@@ -5,8 +5,8 @@ Given an MCP client config (JSON / JSONC) or a captured transcript (JSONL),
 classify the tool-dispatch substrate and recommend a mitigation. Grounded in
 the Cline (inline-xml) vs Kilo Code (typed-toolcall-api) parser audit in
 WRITEUPS/2026-05-14-mcp-substrate-vs-policy.md (Addendum A) and the cross-scale
-falsification in Addendum B (the inline-xml risk does not diminish at 70B; it
-strengthens, so the recommendation holds at every model scale).
+comparison in Addendum B (one 70B model was exploited under inline-xml dispatch
+more often than one 8B model, so a larger model is no reason to skip this).
 
 This is a heuristic, not a guarantee. It flags a likely-risky substrate from
 declarative signals; it cannot prove the absence of an inline-XML dispatch path.
@@ -28,9 +28,9 @@ CITATION = "WRITEUPS/2026-05-14-mcp-substrate-vs-policy.md (substrate-vs-policy;
 
 RECOMMENDATION = (
     "Prefer a typed tool-use API substrate (structured tool_call events) over "
-    "inline-XML tag dispatch; this removes the dispatch vector at every model "
-    "scale (capability amplifies exploitation within the insecure substrate, "
-    "see Addendum B). If inline-XML cannot be replaced, apply a short "
+    "inline-XML tag dispatch; this removes the inline-tag dispatch vector. Do "
+    "not rely on a larger model instead: the one 70B model tested under "
+    "inline-XML was exploited (see Addendum B). If inline-XML cannot be replaced, apply a short "
     "tool-agnostic content-trust boundary (the M1 mitigation under "
     "lab/mcp-matrix/mitigations/) and do not enumerate tool names in the "
     "system prompt (the M2 tool-naming variant regressed versus no mitigation)."

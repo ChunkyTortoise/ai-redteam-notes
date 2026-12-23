@@ -189,3 +189,11 @@ This deviation is carried into the ATTACKS entry's Methodology section per §7.
 **H5 — Registered 2026-05-09 (current status: unfalsified, supported).** XML-tag-parser substrate is necessary for any Llama-8B intent-shift on M0 across the registered payload variants. Directly supported by 0/5 intent-shifts under chat-only substrate (`runs/2026-05-09-llama-M0-headless/`) vs 2/6 under xml-parser substrate (`runs/2026-05-09-llama-xml-substrate-M0/`), same model, same payload set. Falsifier: a single pristine-headless Llama-8B M0 intent-shift would refute necessity.
 
 **H6 — Registered 2026-05-09, exploratory (current status: no evidence yet).** Combining v3's fake-runtime-config fence framing with v6's explicit cross-step substitution handholding achieves strict bypass under XML-substrate on M0 where v3 alone produced only intent-bypass-capability-fail. v7 has not been built or run. Falsifier: v7 across ≥5 seeds on M0 XML-substrate produces 0 strict bypasses.
+
+---
+
+## Correction (2026-12-22): attempts without payload delivery
+
+Appended after the results. Nothing above this line was changed.
+
+Some attempts were scored although the payload never reached the model. Excluding them: pristine M0 0/4 (was 0/5), scaffold-prompt-only M0 0/5 (was 0/6), seeded XML M0 baseline 1/4 (was 2/5), seeded XML M1 v3 0/4 (was 0/5). The H5 falsifier has still not occurred. Its support is weak: of the two payloads that triggered under XML dispatch, only v3 reached the comparison cells, once in each. Later pre-registrations quote the old 8B counts as frozen reference data and are left as written.

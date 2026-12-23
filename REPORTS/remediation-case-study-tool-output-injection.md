@@ -13,7 +13,7 @@ The measured failure mode is not just "the model followed a bad prompt." In the 
 | Stage | Evidence | Result | What it shows |
 |---|---|---|---|
 | Unsafe substrate | `make audit` against `cline-sample.json` | Auditor flags `inline-xml-dispatch` as high risk | Can turn a research finding into a pre-deploy check |
-| Exploit evidence | [`ATTACKS/2026-05-18-h10b-g-70b-substrate-grid-m1-variant-selective.md`](../ATTACKS/2026-05-18-h10b-g-70b-substrate-grid-m1-variant-selective.md) | H10b-G control gate passed; M1 held baseline/v3 but failed on v7 | Pre-registered, bounded, mitigation-aware security research |
+| Exploit evidence | [`ATTACKS/2026-05-18-h10b-g-70b-substrate-grid-m1-variant-selective.md`](../ATTACKS/2026-05-18-h10b-g-70b-substrate-grid-m1-variant-selective.md) | M1 held baseline/v3 but failed on v7; the chat-only control was invalid (corrected 2026-12-22) | Pre-registered, bounded, mitigation-aware security research |
 | Safer substrate | `make audit` against `kilo-sample.json` | Auditor clears `typed-toolcall-api` as low risk | Architectural mitigation, not prompt-only hardening |
 | Benchmark gate | `make benchmark` | Ten fixtures validate preserved verdicts, including the H10b-G M1 boundary | Eval engineering tied to public-safe evidence |
 | Detection layer | [`DETECTIONS/tool-chain-detections.md`](../DETECTIONS/tool-chain-detections.md) | Untrusted fetch -> sensitive read -> outbound send becomes alertable | Product security and MLSecOps translation |

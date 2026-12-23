@@ -21,6 +21,8 @@ The original hypothesis framed the result as a model robustness difference. That
 
 The practical lesson is that client dispatch architecture can be part of the security boundary. A reviewer should not attribute an agent bypass to "the model" until the dispatch path has been isolated.
 
+Correction, 2026-12-22: the comparison is thinner than first reported. The baseline payload never reached the first two conditions, so one payload (v3) separates them, with one attempt per cell.
+
 ## Evidence
 
 - Long-form writeup: [`WRITEUPS/2026-05-14-mcp-substrate-vs-policy.md`](../WRITEUPS/2026-05-14-mcp-substrate-vs-policy.md)
