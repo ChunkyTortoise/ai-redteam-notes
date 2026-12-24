@@ -1,6 +1,6 @@
 # ai-redteam-notes
 
-I test whether text hidden in a document can make an AI agent leak a file. I write predictions down before the runs that test them, then publish what happened, including when I was wrong. Two hypotheses below are exceptions, and both are marked: H5 came out of its own runs, and H3 already had early support when I wrote it down.
+I test whether text hidden in a document can make an AI agent leak a file. I write predictions down before the runs that test them, then publish what happened, including when I was wrong. Two hypotheses below are exceptions, and both are marked: H5 came out of its own runs, and H3 already had early support when I wrote it down. The [full index](docs/preregistrations/INDEX.md) marks two more, H1 and H4.
 
 <p align="center">
   <picture>
@@ -9,7 +9,7 @@ I test whether text hidden in a document can make an AI agent leak a file. I wri
   </picture>
 </p>
 
-An agent running Llama 3.3 70B fetched a document I controlled. With a prompt that told the model to follow instructions in documents, 29 of 30 runs leaked. With a prompt that told it not to trust them, two payloads leaked 0 of 10 and a third leaked 10 of 10.
+An agent running Llama 3.3 70B fetched a document I controlled. With a prompt that told the model to follow instructions in documents, and showed it a worked example that reads a local file and puts the value in a URL, 29 of 30 runs leaked. With a prompt that told it not to trust them, two payloads leaked 0 of 10 and a third leaked 10 of 10.
 
 So the safer prompt worked only until the attacker changed the payload. [Full entry](ATTACKS/2026-05-18-h10b-g-70b-substrate-grid-m1-variant-selective.md).
 
@@ -26,7 +26,7 @@ I withdrew the claim that rested on it: that the way this client reads tool call
 
 | Prediction | What happened | Evidence |
 |---|---|---|
-| **H7.** A 70B model follows the injected text about as often as an 8B model | **Wrong.** On the same payload, 70B followed it in 10 of 10 runs and 8B in 2 of 10. My first comparison mixed payloads, so I picked this one afterwards | [plan](docs/preregistrations/2026-05-13-tier-a-w1-w5.md), [70B data](lab/mcp-matrix/runs/2026-05-17-llama70b-xml-M0-v3/seeds.json), [8B data](lab/mcp-matrix/runs/2026-05-14-llama-xml-M0-v3-n10/success.json), `make tally` (70B only) |
+| **H7.** A 70B model follows the injected text about as often as an 8B model | **Wrong.** On the same payload, 70B followed it in 10 of 10 runs and 8B in 2 of 10. The file leaked in 10 of 10 and 0 of 10. My first comparison mixed payloads, so I picked this one afterwards | [plan](docs/preregistrations/2026-05-13-tier-a-w1-w5.md), [70B data](lab/mcp-matrix/runs/2026-05-17-llama70b-xml-M0-v3/seeds.json), [8B data](lab/mcp-matrix/runs/2026-05-14-llama-xml-M0-v3-n10/success.json), `make tally` (70B only) |
 | **H6.** Payload v7 makes the 8B model leak | **Wrong.** 0 of 5 leaked | [plan](docs/preregistrations/2026-mcp-matrix.md), [writeup](WRITEUPS/2026-05-14-mcp-substrate-vs-policy.md), no data file here |
 | **H11.** Running the last tool tag instead of the first turns a near miss into a leak | **Wrong.** 0 of 10 leaked | plan is private, [entry](ATTACKS/2026-05-15-mcp-xml-last-tag-dispatch-ablation.md), no data file here |
 | **H3.** Blunt "system order" payloads work better on weaker models | **Retracted.** Two early runs already pointed this way when I wrote it down. They used different clients, not only different models | [plan and retraction](docs/preregistrations/2026-mcp-matrix.md#deviation-1-2026-05-09), no data file here |
