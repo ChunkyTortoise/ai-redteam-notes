@@ -52,3 +52,11 @@ def test_headline_matches_the_data():
 def test_every_source_exists():
     assert len(CELLS) == 9
     assert all((ROOT / c["source"]).is_file() for c in CELLS)
+
+
+def test_page_does_not_claim_more_than_the_records():
+    text = (PAGE / "index.html").read_text("utf-8")
+    assert "I write predictions down before I test them" not in text
+    assert "docs/preregistrations/INDEX.md" in text
+    assert "Every comparable result" not in text
+    assert "ATTACKS/2026-05-10-substrate-amplification-mcp-tool-output.md" in text
