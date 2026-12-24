@@ -57,6 +57,7 @@
 !/tests/test_substrate_auditor.py
 !/tests/test_score_fixtures.py
 !/tests/test_social_card.py
+!/tests/test_explainer.py
 
 # 3) Defense in depth: never commit secrets/junk even under an allowed path
 **/.env
