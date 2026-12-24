@@ -8,7 +8,7 @@ Local roles:
 - Gate mirror: local validation copy used by private repo scripts unless `AI_REDTEAM_PUBLIC_REPO_PATH` is set.
 - Historical checkout: stale copy; do not use for publication.
 
-Before submitting applications, verify public links from the publishing checkout and run private gates with:
+Before publishing, verify public links from the publishing checkout and run private gates with:
 
 ```bash
 # Private repo only: check-portfolio.sh is not in this public mirror.
