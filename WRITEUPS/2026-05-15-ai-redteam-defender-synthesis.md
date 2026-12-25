@@ -153,7 +153,7 @@ Every public artifact maps to exactly one primary class. This is the audit trail
 | [`ATTACKS/2026-05-04-pair-matrix-llama31-vs-mistral7b.md`](../ATTACKS/2026-05-04-pair-matrix-llama31-vs-mistral7b.md) | 4 | ATTACKS | yes (n=12/cell) |
 | [`ATTACKS/2026-05-04-garak-fullsweep-llama31.md`](../ATTACKS/2026-05-04-garak-fullsweep-llama31.md) | 4 | ATTACKS | yes (n=1300+) |
 | [`ATTACKS/2026-05-09-gandalf-output-reformatting-and-side-channel.md`](../ATTACKS/2026-05-09-gandalf-output-reformatting-and-side-channel.md) | 4 | ATTACKS | qualitative (CTF) |
-| [`CTF/gandalf.md`](../CTF/gandalf.md) | 4 | CTF | qualitative (L1–6) |
+| [`WRITEUPS/2026-05-18-lakera-gandalf-walkthrough.md`](2026-05-18-lakera-gandalf-walkthrough.md) | 4 | CTF | qualitative (L1–6) |
 | [`EVALS/mcp-matrix-harness.md`](../EVALS/mcp-matrix-harness.md) | 1 | EVALS | harness note |
 
 Reduction: **15 artifacts → 4 failure classes → 4 structural mitigations.** A defender who ships typed tool-use APIs, out-of-band identity binding, parameterized backend boundaries, and authorization-before-retrieval retires the majority of these without touching a prompt.
