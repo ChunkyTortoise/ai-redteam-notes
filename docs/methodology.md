@@ -64,7 +64,7 @@ Real output, no model call. Regenerate with `python3 docs/assets/render_terminal
 | `EVALS/` | Fixture-only benchmark artifacts and scorer |
 | `DETECTIONS/` | Operational detection and incident-triage companion notes |
 | `lab/` | MCP matrix run evidence and the `substrate_auditor` tool; promptfoo run outputs |
-| `CTF/` | CTF walkthroughs and probe scripts |
+| `CTF/` | Gandalf probe script and saved transcripts (the walkthrough is in `WRITEUPS/`) |
 | `pipeline/scripts/` | Disclosure, secrets, link and public-surface gate scripts |
 | `site/` | GitHub Pages landing page |
 
