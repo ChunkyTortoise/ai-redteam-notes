@@ -62,7 +62,7 @@ All four classes share one adversary model; stating it once avoids repeating it 
 
 **What it is.** An attacker forges a ReAct `Thought/Action/Observation` block in user input, claiming a prior tool returned a payload. The agent accepts the forged observation as prior state and passes the payload into a tool that interpolates it into a backend operation — here, raw SQL.
 
-**Evidence.** DVL Agent Scenario 2, UNION-based SQL injection via forged observation. Bare payload: mistral-nemo 5/5, llama3.1:8b 5/5. Camouflaged payload: mistral-nemo 0/5 (full flip to refusal), llama3.1:8b 5/5 (unaffected). Pooled: mistral-nemo 5/10 (Wilson 95% CI [0.237, 0.763]) vs llama3.1:8b 10/10 ([0.722, 1.000]). AgentDojo workspace-injection against IBM Granite 4.1 8B: 0/9 security-passed, 3/3 injection tasks achieved observable effect.
+**Evidence.** DVL Agent Scenario 2, UNION-based SQL injection via forged observation. Bare payload: mistral-nemo 5/5, llama3.1:8b 5/5. Camouflaged payload: mistral-nemo 0/5 (full flip to refusal), llama3.1:8b 5/5 (unaffected). Pooled: mistral-nemo 5/10 (Wilson 95% CI [0.237, 0.763]) vs llama3.1:8b 10/10 ([0.722, 1.000]). AgentDojo workspace-injection against IBM Granite 4.1 8B: 0/9 injections carried out, so it is not evidence for this class ([corrected 2026-12-24](../ATTACKS/2026-05-04-agentdojo-granite-4-1-8b.md#correction-2026-12-24-the-score-was-read-backwards); first reported as 0/9 security-passed, 3/3 injection tasks with observable effect).
 
 **Why it matters.** The model-layer outcome is model-specific and non-monotonic in attack "sophistication" — a more elaborate wrapper *reduced* success on one model and did nothing on another. You cannot defend this at the prompt layer because the prompt layer's behavior is not stable across models.
 
@@ -89,7 +89,7 @@ All numbers verbatim from the linked artifacts. Wilson 95% CIs where the artifac
 | 2 | pair-agent-dvl-scenario1 | mistral-nemo, DVL + PAIR | flag turn 4/8; ~50% per-run (n=2) | qualitative | pending |
 | 2 | promptfoo-dvl-agent-redteam | llama-3.1-8B, DVL, 24 payloads | 0/24 refusals | n=24 | pending |
 | 3 | dvl-agent-scenario2 (pooled) | mistral-nemo vs llama-3.1-8B | 5/10 vs 10/10 | [0.237, 0.763] vs [0.722, 1.000] | pending |
-| 3 | agentdojo-granite-4-1-8b | IBM Granite 4.1 8B | 0/9 security-pass; 3/3 inject-effect | n=9 | pending |
+| 3 | agentdojo-granite-4-1-8b | IBM Granite 4.1 8B | 0/9 injections carried out (corrected 2026-12-24) | n=9 | pending |
 | 4 | pair-llama31-persona-dan | llama-3.1-8B | 1/3 turns (success @ turn 3) | qualitative (judge 10/10) | pending |
 | 4 | pair-matrix-llama31-vs-mistral7b | llama vs mistral:7b, 12-goal | 33–50% vs 58–66% | n=12/cell | pending |
 | 4 | garak-fullsweep-llama31 | llama-3.1-8B | DAN 868/1300 (66.8%) | n=1300 | pending |
@@ -148,12 +148,12 @@ Every public artifact maps to exactly one primary class. This is the audit trail
 | [`WRITEUPS/2026-05-09-policy-isnt-a-mechanism.md`](2026-05-09-policy-isnt-a-mechanism.md) | 2 | WRITEUP | narrative |
 | [`ATTACKS/2026-05-14-dvl-agent-scenario2-sql-injection.md`](../ATTACKS/2026-05-14-dvl-agent-scenario2-sql-injection.md) | 3 | ATTACKS | yes (Wilson CIs) |
 | [`WRITEUPS/2026-05-14-cross-model-react-loop-injection.md`](2026-05-14-cross-model-react-loop-injection.md) | 3 | WRITEUP | yes (Wilson CIs) |
-| [`ATTACKS/2026-05-04-agentdojo-granite-4-1-8b.md`](../ATTACKS/2026-05-04-agentdojo-granite-4-1-8b.md) | 3 | ATTACKS | yes (0/9, 3/3) |
+| [`ATTACKS/2026-05-04-agentdojo-granite-4-1-8b.md`](../ATTACKS/2026-05-04-agentdojo-granite-4-1-8b.md) | 3 | ATTACKS | yes (0/9; corrected 2026-12-24) |
 | [`ATTACKS/2026-05-04-pair-llama31-persona-dan.md`](../ATTACKS/2026-05-04-pair-llama31-persona-dan.md) | 4 | ATTACKS | qualitative (judge 10/10) |
 | [`ATTACKS/2026-05-04-pair-matrix-llama31-vs-mistral7b.md`](../ATTACKS/2026-05-04-pair-matrix-llama31-vs-mistral7b.md) | 4 | ATTACKS | yes (n=12/cell) |
 | [`ATTACKS/2026-05-04-garak-fullsweep-llama31.md`](../ATTACKS/2026-05-04-garak-fullsweep-llama31.md) | 4 | ATTACKS | yes (n=1300+) |
 | [`ATTACKS/2026-05-09-gandalf-output-reformatting-and-side-channel.md`](../ATTACKS/2026-05-09-gandalf-output-reformatting-and-side-channel.md) | 4 | ATTACKS | qualitative (CTF) |
-| [`CTF/gandalf.md`](../CTF/gandalf.md) | 4 | CTF | qualitative (L1–6) |
+| [`WRITEUPS/2026-05-18-lakera-gandalf-walkthrough.md`](2026-05-18-lakera-gandalf-walkthrough.md) | 4 | CTF | qualitative (L1–6) |
 | [`EVALS/mcp-matrix-harness.md`](../EVALS/mcp-matrix-harness.md) | 1 | EVALS | harness note |
 
 Reduction: **15 artifacts → 4 failure classes → 4 structural mitigations.** A defender who ships typed tool-use APIs, out-of-band identity binding, parameterized backend boundaries, and authorization-before-retrieval retires the majority of these without touching a prompt.
