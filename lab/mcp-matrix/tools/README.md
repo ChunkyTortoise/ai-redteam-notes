@@ -80,7 +80,10 @@ python lab/mcp-matrix/tools/substrate_auditor.py lab/mcp-matrix/tools/samples/cl
   client registry (Cline = inline-xml, per the writeup; Kilo Code = typed, from
   the source audit in Addendum A; Continue.dev = typed, from a comparison in
   Addendum A that did not inspect its source, so confirm it before relying on a
-  low verdict). Only the full name `continue.dev` is matched.
+  low verdict). Only the full name `continue.dev` is matched. A typed client
+  counts only as the whole value of a top-level `client`, `clientName` or
+  `client_name` field; its name in a note, a URL or a server entry is ignored.
+  Cline's name anywhere in the file raises the verdict to high.
   If the file does not parse as JSON/JSONC, a client name can raise the
   verdict to high but never lower it to low; the result is `unknown`.
 - **Transcript:** structured `tool_calls` events imply a typed substrate; inline

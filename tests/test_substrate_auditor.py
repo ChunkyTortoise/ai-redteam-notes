@@ -159,3 +159,26 @@ def test_strict_unknown_transcript_exits_nonzero(tmp_path):
     assert sa.audit_path(p)["risk"] == "unknown"
     assert sa.main([str(p)]) == 0
     assert sa.main([str(p), "--strict"]) == 1
+
+
+@pytest.mark.parametrize("config", [
+    {"model": "llama", "notes": "we moved off Kilo Code last year"},
+    {"client": "HomegrownAgent", "unit": "kilo"},
+    {"client": "HomegrownAgent", "docs": "https://continue.dev/setup"},
+    {"client": "not Kilo Code"},
+    {"mcpServers": {"kilo": {"client": "kilo"}}},
+])
+def test_typed_client_named_in_unrelated_text_is_not_low(tmp_path, config):
+    p = _write(tmp_path, "c.json", json.dumps(config))
+    assert sa.audit_path(p)["risk"] == "unknown"
+    assert sa.main([str(p), "--strict"]) == 1
+
+
+@pytest.mark.parametrize("name", ["Kilo Code", "kilocode", " KILO ", "Continue.dev"])
+def test_declared_typed_client_is_still_low(tmp_path, name):
+    assert _risk(tmp_path, "c.json", json.dumps({"client": name})) == "low"
+
+
+def test_risky_client_named_anywhere_is_still_high(tmp_path):
+    cfg = {"client": "Kilo Code", "notes": "forked from cline"}
+    assert _risk(tmp_path, "c.json", json.dumps(cfg)) == "high"
