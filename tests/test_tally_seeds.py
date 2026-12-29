@@ -85,6 +85,7 @@ def test_ten_runs_could_not_return_dampened():
 
 def test_the_planned_follow_up_of_thirty_could_not_either():
     assert "B" not in {outcome(k, 30) for k in range(31)}
+    assert tally_seeds.wilson(0, 30)[1] == pytest.approx(0.1135, abs=5e-5)
 
 
 def test_sixty_four_clean_runs_is_the_smallest_size_that_can():
