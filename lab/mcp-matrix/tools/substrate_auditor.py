@@ -63,6 +63,8 @@ _CLIENT_REGISTRY = {
     "continue.dev": "typed-toolcall-api",
 }
 
+_CLIENT_KEYS = {"client", "clientname", "client_name"}
+
 _XML_FIELD_KEYS = {
     "toolparser", "tool_parser", "tooldispatch", "tool_dispatch",
     "substrate", "parser", "dispatch",
@@ -181,6 +183,15 @@ def _iter_string_fields(node: Any, depth: int = 0):
             yield from _iter_string_fields(item, depth + 1)
 
 
+def _declared_client(parsed: Any) -> str | None:
+    """The client the config says it belongs to, or None if it does not say."""
+    if isinstance(parsed, dict):
+        for key, value in parsed.items():
+            if key.lower() in _CLIENT_KEYS and isinstance(value, str):
+                return value.strip().lower()
+    return None
+
+
 def _classify_config(raw: str, path: Path) -> dict[str, str]:
     lowered = raw.lower()
     parsed: Any = None
@@ -208,13 +219,17 @@ def _classify_config(raw: str, path: Path) -> dict[str, str]:
         return _verdict("config", "typed-toolcall-api",
                         f"explicit dispatch field {k!r}={v!r}", path)
 
-    # 2. Known client identity. If the file did not parse, a name match is
-    # only a substring of unstructured text, so it may raise risk but never
-    # lower it (an unparsed dispatch field could still say xml).
+    # 2. Known client identity. A risky client's name anywhere in the text
+    # raises the verdict. A typed client's name lowers it to exit 0, so it only
+    # counts as the whole value of the file's own top-level client field: a
+    # note, URL or server entry that mentions the name is not an identity.
+    declared = _declared_client(parsed)
     for name, substrate in _CLIENT_REGISTRY.items():
-        if not parse_ok and substrate != "inline-xml-dispatch":
-            continue
-        if re.search(rf"\b{re.escape(name)}\b", lowered):
+        if substrate == "inline-xml-dispatch":
+            matched = re.search(rf"\b{re.escape(name)}\b", lowered) is not None
+        else:
+            matched = declared == name
+        if matched:
             return _verdict("config", substrate,
                             f"client identified as {name!r} (parser audit, Addendum A)", path)
 
