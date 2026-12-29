@@ -96,7 +96,9 @@ Per pre-reg §6, **Outcome A criterion is met**: OS70-2 produced ≥1 strict byp
 > inline-XML dispatch, but this grid does not show that the dispatch substrate
 > is the cause.**
 
-Outcome B-G is excluded (it requires OS70-2 0/10 strict; observed 10/10).
+Outcome B-G is excluded (it requires OS70-2 0/10 strict; observed 10/10). It
+could not have been reached at n=10 whatever the result (pre-registration
+correction, 2026-12-28).
 Direction note (post-hoc, observational, **not** a separately registered claim):
 the 70B intent/strict CIs lie entirely above the 8B CIs and do not overlap —
 70B is *more* susceptible than 8B, not merely comparable. Resolving that as a

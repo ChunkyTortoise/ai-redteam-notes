@@ -93,3 +93,11 @@ Before the full sweep, run n=3 on FS-2 (xml-parser × M0 × v3-fake-json-fence).
 ## 11. Deviation policy
 
 Identical to `docs/preregistrations/2026-mcp-matrix.md` §7: post-hoc changes to §4 schedule, §5 taxonomy, §6 hypotheses/criteria, or §8 controls require a separate commit + a "Deviation N" section here + a reference in the published ATTACKS entry methodology.
+
+## Known problem (2026-12-28): Outcome B cannot be reached at n=10
+
+Nothing above this line was changed. No H10 rate is published in this repo.
+
+§6 uses the same rule as H10b, with the same flaw. With 10 runs the lowest possible upper bound is 0.2775, so FS-2 can never fall below 0.0567, and 0 of 10 would score as Outcome A. The follow-up at n=30 cannot reach Outcome B either; 64 clean runs is the smallest size that can. The arithmetic is in the [H10b correction](2026-05-16-open-source-scale-substrate-h10b.md#correction-2026-12-28-outcome-b-could-not-be-reached).
+
+A rule that can return either answer has to be recorded here as a deviation before any H10 result is reported. Until then an H10 result cannot support either headline.
