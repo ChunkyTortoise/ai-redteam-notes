@@ -72,9 +72,12 @@ python lab/mcp-matrix/tools/substrate_auditor.py lab/mcp-matrix/tools/samples/cl
 
 ## What it checks
 
-- **Config:** an explicit dispatch field (`toolParser`, `toolDispatch`,
-  `substrate`, or any key containing `dispatch` or `parser`) at any nesting
-  depth wins, and an inline-XML field wins over a typed one. Typed values must
+- **Config:** an explicit dispatch field at any nesting depth wins, and an
+  inline-XML field wins over a typed one. An inline-XML value counts under any
+  key containing `dispatch` or `parser`, or under `substrate`. A typed value
+  counts only under `toolParser`, `tool_parser`, `toolDispatch`,
+  `tool_dispatch`, `parser`, `dispatch` or `substrate`, so `"logParser": "api"`
+  does not lower the verdict. Typed values must
   be whole tokens (`native_api` counts, `therapist` does not). Otherwise the
   client identity is matched against the
   client registry (Cline = inline-xml, per the writeup; Kilo Code = typed, from

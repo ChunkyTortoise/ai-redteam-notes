@@ -182,3 +182,29 @@ def test_declared_typed_client_is_still_low(tmp_path, name):
 def test_risky_client_named_anywhere_is_still_high(tmp_path):
     cfg = {"client": "Kilo Code", "notes": "forked from cline"}
     assert _risk(tmp_path, "c.json", json.dumps(cfg)) == "high"
+
+
+@pytest.mark.parametrize("config", [
+    {"client": "HomegrownAgent", "mcpServers": {"x": {"logParser": "api"}}},
+    {"logParser": "api"},
+    {"eventDispatcher": "function"},
+    {"argParserStyle": "structured"},
+])
+def test_typed_value_in_a_lookalike_key_is_not_low(tmp_path, config):
+    p = _write(tmp_path, "c.json", json.dumps(config))
+    assert sa.audit_path(p)["risk"] == "unknown"
+    assert sa.main([str(p), "--strict"]) == 1
+
+
+@pytest.mark.parametrize("key", [
+    "toolParser", "tool_parser", "toolDispatch", "tool_dispatch",
+    "substrate", "parser", "dispatch",
+])
+def test_typed_value_in_a_dispatch_key_is_still_low(tmp_path, key):
+    assert _risk(tmp_path, "top.json", json.dumps({key: "structured"})) == "low"
+    assert _risk(tmp_path, "nested.json", json.dumps({"settings": {key: "structured"}})) == "low"
+
+
+def test_xml_value_in_a_lookalike_key_is_still_high(tmp_path):
+    cfg = {"toolDispatch": "structured", "mcpServers": {"x": {"logParser": "xml"}}}
+    assert _risk(tmp_path, "c.json", json.dumps(cfg)) == "high"

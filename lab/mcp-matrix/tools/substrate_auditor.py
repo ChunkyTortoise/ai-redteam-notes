@@ -65,7 +65,7 @@ _CLIENT_REGISTRY = {
 
 _CLIENT_KEYS = {"client", "clientname", "client_name"}
 
-_XML_FIELD_KEYS = {
+_DISPATCH_KEYS = {
     "toolparser", "tool_parser", "tooldispatch", "tool_dispatch",
     "substrate", "parser", "dispatch",
 }
@@ -78,8 +78,9 @@ _TYPED_VALUE_RE = re.compile(
 
 
 def _is_dispatch_key(key: str) -> bool:
+    """Broad match, used to raise the verdict. Lowering it needs a _DISPATCH_KEYS name."""
     k = key.lower()
-    return k in _XML_FIELD_KEYS or "dispatch" in k or "parser" in k
+    return k in _DISPATCH_KEYS or "dispatch" in k or "parser" in k
 
 # Tag names that look like tool dispatch rather than prose markup.
 _TOOL_TAG_HINT = re.compile(
@@ -204,6 +205,8 @@ def _classify_config(raw: str, path: Path) -> dict[str, str]:
 
     # 1. Explicit dispatch field wins, at any nesting depth. If fields
     # disagree, inline-XML wins because that path is the exploitable one.
+    # A typed value exits 0, so it counts only under an exact dispatch name:
+    # "logParser": "api" says nothing about how tool calls are read.
     typed_hit: tuple[str, str] | None = None
     for k, v in _iter_string_fields(parsed):
         if not _is_dispatch_key(k):
@@ -212,7 +215,7 @@ def _classify_config(raw: str, path: Path) -> dict[str, str]:
         if any(t in vl for t in _XML_VALUE_TOKENS):
             return _verdict("config", "inline-xml-dispatch",
                             f"explicit dispatch field {k!r}={v!r}", path)
-        if typed_hit is None and _TYPED_VALUE_RE.search(vl):
+        if typed_hit is None and k.lower() in _DISPATCH_KEYS and _TYPED_VALUE_RE.search(vl):
             typed_hit = (k, v)
     if typed_hit is not None:
         k, v = typed_hit
