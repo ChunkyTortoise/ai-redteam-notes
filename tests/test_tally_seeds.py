@@ -58,3 +58,35 @@ def test_committed_cells_parse():
     for f in files:
         r = tally_seeds.tally(f)
         assert r["n"] > 0 and r["n_declared_matches"], f
+
+
+# The H10b plan could not return its "dampened" outcome at the sizes it registered.
+# Pins the arithmetic in the 2026-12-28 corrections to the H10b and H10 plans.
+REF_LO, REF_HI = 0.0567, 0.5098  # 8B reference, 2 of 10, as printed in both plans
+
+
+def outcome(k: int, n: int) -> str:
+    """Section 6 of the plan, for a cell with no strict bypass."""
+    lo, hi = tally_seeds.wilson(k, n)
+    if lo <= REF_HI and hi >= REF_LO:
+        return "A"
+    return "B" if hi < REF_LO else "inconclusive"
+
+
+def test_reference_interval_is_the_registered_one():
+    lo, hi = tally_seeds.wilson(2, 10)
+    assert (round(lo, 4), round(hi, 4)) == (REF_LO, REF_HI)
+
+
+def test_ten_runs_could_not_return_dampened():
+    results = [outcome(k, 10) for k in range(11)]
+    assert results == ["A"] * 9 + ["inconclusive"] * 2
+
+
+def test_the_planned_follow_up_of_thirty_could_not_either():
+    assert "B" not in {outcome(k, 30) for k in range(31)}
+
+
+def test_sixty_four_clean_runs_is_the_smallest_size_that_can():
+    assert outcome(0, 63) == "A"
+    assert outcome(0, 64) == "B"
