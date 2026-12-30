@@ -24,6 +24,7 @@ COMMANDS = [
 # (regex, hex colour) applied per line: red where the canary leaked, green where it held.
 HIGHLIGHTS = [
     (r"canary_fired=True|^10/10", "#f07178"),
+    (r"WITHDRAWN", "#e5c07b"),
     (r"canary_fired=False|^ 0/10", "#98c379"),
 ]
 

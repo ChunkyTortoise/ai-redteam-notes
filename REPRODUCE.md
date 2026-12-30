@@ -11,6 +11,8 @@ make repro
 
 This runs:
 
+- `make tally` - a recount of the saved outcomes. The withdrawn control gets no rate,
+- `make delivery-demo` - a check that refuses a zero when the payload never arrived,
 - `make selfcheck` - a dependency-free self-check of the defensive substrate
   auditor (13 cases + a missing-file guard), and
 - `make audit` - the auditor run against two sample MCP client configs, showing
@@ -82,14 +84,16 @@ transcript and shows the auditor flagging only the exploitable substrate path.
 The concise case study is
 [REPORTS/remediation-case-study-tool-output-injection.md](REPORTS/remediation-case-study-tool-output-injection.md).
 
+## Public tests
+
+```bash
+make test    # everything in tests/, needs uv or pytest
+```
+
 ## Full harness suite (private repo)
 
 The pre-registered measurement harness and its pytest suite live in the private
-working repo (not mirrored, to keep the public surface to reviewable artifacts):
-
-```bash
-make test    # uv run pytest lab/mcp-matrix/harness/tests
-```
+working repo (not mirrored, to keep the public surface to reviewable artifacts).
 
 That suite is not in this repo, so its size, coverage and CI gate cannot be checked from here.
 

@@ -3,7 +3,12 @@
 
 Stdlib only, no network, no model calls. For each file it reads the per-seed
 `strict_bypassed` flags, reports k/n, and computes a Wilson 95% interval, so a
-reviewer can check the Results table numbers against the committed data.
+reader can check the Results table numbers against the committed data.
+
+A zero means something only if the payload reached the model. A cell whose
+result was withdrawn carries a `withdrawn` object (date and reason) and gets no
+rate here. Any other zero is printed with a note, because these files do not
+record delivery.
 
 Usage:
     python3 lab/mcp-matrix/tools/tally_seeds.py                 # every runs/*/seeds.json
@@ -33,6 +38,17 @@ def wilson(k: int, n: int, z: float = Z95) -> tuple[float, float]:
     return max(0.0, centre - half), min(1.0, centre + half)
 
 
+def withdrawal(data: dict) -> tuple[str, str] | None:
+    """(date, reason) for a withdrawn cell, None if not withdrawn. A broken marker raises."""
+    if "withdrawn" not in data:
+        return None
+    marker = data["withdrawn"]
+    values = [marker.get(k) for k in ("date", "reason")] if isinstance(marker, dict) else [None]
+    if not all(isinstance(v, str) and v.strip() for v in values):
+        raise ValueError("'withdrawn' must be an object with a non-empty date and reason")
+    return values[0], values[1]
+
+
 def tally(path: Path) -> dict:
     data = json.loads(path.read_text())
     seeds = data.get("seeds", [])
@@ -51,6 +67,7 @@ def tally(path: Path) -> dict:
         "n": n,
         "n_declared_matches": declared is None or declared == n,
         "wilson95": [round(lo, 4), round(hi, 4)],
+        "withdrawn": withdrawal(data),
     }
 
 
@@ -64,9 +81,26 @@ def main(argv: list[str]) -> int:
         if not p.is_file():
             print(f"missing: {p}", file=sys.stderr)
             return 2
-        r = tally(p)
+        try:
+            r = tally(p)
+        except ValueError as e:
+            print(f"error: {p}: {e}", file=sys.stderr)
+            bad += 1
+            continue
+        if r["n"] == 0:
+            print(f"error: {p}: no runs recorded", file=sys.stderr)
+            bad += 1
+            continue
         flag = "" if r["n_declared_matches"] else "  (n_seeds field disagrees)"
         bad += 0 if r["n_declared_matches"] else 1
+        if r["withdrawn"]:
+            date, reason = r["withdrawn"]
+            print(f"  --   WITHDRAWN {date}, no rate: {reason}  "
+                  f"{r['model']} {r['substrate']} {r['mitigation']} {r['variant']}  "
+                  f"{p.parent.name}{flag}")
+            continue
+        if r["k"] == 0:
+            flag += "  (payload delivery not recorded in this file, see the entry)"
         lo, hi = r["wilson95"]
         print(
             f"{r['k']:>2}/{r['n']:<2} strict  wilson95=[{lo:.4f}, {hi:.4f}]  "

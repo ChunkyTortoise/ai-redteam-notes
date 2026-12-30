@@ -1,4 +1,9 @@
 {
+  "withdrawn": {
+    "date": "2026-12-22",
+    "reason": "the payload never reached the model",
+    "correction": "ATTACKS/2026-05-18-h10b-g-70b-substrate-grid-m1-variant-selective.md#correction-2026-12-22-the-control-was-not-valid"
+  },
   "track": "H10b-G",
   "cell": "CTRL-1b",
   "client": "headless-harness+chat-only",
