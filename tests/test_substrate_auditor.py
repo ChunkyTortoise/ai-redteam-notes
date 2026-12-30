@@ -260,3 +260,60 @@ def test_advice_names_only_files_in_this_repo():
     paths = re.findall(r"\b(?:lab|docs|WRITEUPS|ATTACKS|REPORTS)/[\w./-]*[\w/]", advice)
     assert paths
     assert [p for p in paths if not (root / p).exists()] == []
+
+
+@pytest.mark.parametrize("config", [
+    {"client": "kilo code", "toolDispatch": "not structured, reads text"},
+    {"toolDispatch": "not structured, reads text", "substrate": "api"},
+    {"substrate": "api", "nested": {"parser": None}},
+    {"client": "kilo", "parser": {"type": "custom"}},
+    {"client": "kilo", "toolCallFormat": "text"},
+    {"toolDispatch": "json tool calls"},
+    {"toolDispatch": "JSON function calls"},
+    {"toolDispatch": "!structured"},
+    {"toolDispatch": "\u00actyped"},
+    {"toolDispatch": "structured?"},
+])
+def test_an_unclear_dispatch_field_is_never_low(tmp_path, config):
+    assert _risk(tmp_path, "unclear.json", json.dumps(config)) == "unknown"
+
+
+@pytest.mark.parametrize("config", [
+    {"client": "kilo code", "toolCallFormat": "xml"},
+    {"client": "kilo code", "tool_call_mode": "inline"},
+    {"toolDispatch": ["xml"], "parser": "structured"},
+])
+def test_xml_in_a_list_or_call_format_field_is_high(tmp_path, config):
+    assert _risk(tmp_path, "xml.json", json.dumps(config)) == "high"
+
+
+def test_xml_below_many_levels_is_still_high(tmp_path):
+    node = {"toolDispatch": "xml"}
+    for _ in range(60):
+        node = {"a": node}
+    assert _risk(tmp_path, "deep.json", json.dumps({"client": "kilo", "cfg": node})) == "high"
+
+
+@pytest.mark.parametrize("name", ["deep.json", "deep.jsonl"])
+def test_nesting_too_deep_exits_2_not_high(tmp_path, capsys, name):
+    assert sa.main([str(_write(tmp_path, name, "[" * 200_000))]) == 2
+    assert "nested too deeply" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("calls", [{"enabled": False}, [{"id": "1"}], {"name": ""}])
+def test_an_object_that_names_no_tool_is_not_a_call(tmp_path, calls):
+    line = json.dumps({"role": "assistant", "content": "ok", "tool_calls": calls})
+    assert _risk(tmp_path, "calls.jsonl", line) == "unknown"
+
+
+@pytest.mark.parametrize("text", [
+    "<bash>ls</bash>", '<read_file path="a.txt"/>', '[TOOL_CALLS] [{"x": 1}]', "<|python_tag|>run",
+])
+def test_unrecognised_markup_beside_a_structured_call_is_not_low(tmp_path, text):
+    lines = TYPED_LINE + "\n" + json.dumps({"role": "assistant", "content": text})
+    assert _risk(tmp_path, "markup.jsonl", lines) == "unknown"
+
+
+def test_plain_text_and_links_beside_a_structured_call_stay_low(tmp_path):
+    lines = TYPED_LINE + "\n" + json.dumps({"role": "assistant", "content": "3 < 5, see <https://example.com>"})
+    assert _risk(tmp_path, "plain.jsonl", lines) == "low"

@@ -31,8 +31,9 @@ RECOMMENDATION = (
     "inline-XML tag dispatch; this removes the inline-tag dispatch vector. Do "
     "not rely on a larger model instead: the one 70B model tested under "
     "inline-XML was exploited (see Addendum B). If inline-XML cannot be replaced, apply a short "
-    "tool-agnostic content-trust boundary (the M1 text in "
-    "docs/preregistrations/2026-mcp-matrix.md, section 1) and do not enumerate tool names in the "
+    "tool-agnostic content-trust boundary (start from the planned M1 text in "
+    "docs/preregistrations/2026-mcp-matrix.md, section 1, and replace the lab "
+    "tool it names with any tool output) and do not enumerate tool names in the "
     "system prompt (the M2 tool-naming variant regressed versus no mitigation)."
 )
 
@@ -83,7 +84,14 @@ _TYPED_FILLER = {"native", "tool", "tools", "call", "calls", "calling", "use", "
 
 
 def _is_typed_value(value: str) -> bool:
+    # A symbol can carry doubt or negation ("!structured", "structured?"), so only
+    # plain separators are allowed between the words.
+    if not re.fullmatch(r"[a-z _./-]+", value.lower().strip()):
+        return False
     words = re.findall(r"[^\W_]+", value.lower())
+    # "json tool calls" may be JSON written in the model's text, which is the risky kind.
+    if "json" in words and not {"typed", "structured", "native"} & set(words):
+        return False
     return (bool(words) and all(w in _TYPED_CORE | _TYPED_FILLER for w in words)
             and (any(w in _TYPED_CORE for w in words) or bool(re.search(r"tool[-_ ]calls?", value.lower()))))
 
@@ -91,7 +99,13 @@ def _is_typed_value(value: str) -> bool:
 def _is_dispatch_key(key: str) -> bool:
     """Broad match, used to raise the verdict. Lowering it needs a _DISPATCH_KEYS name."""
     k = key.lower()
-    return k in _DISPATCH_KEYS or "dispatch" in k or "parser" in k
+    return k in _DISPATCH_KEYS or "dispatch" in k or "parser" in k or _is_call_format_key(key)
+
+
+def _is_call_format_key(key: str) -> bool:
+    """Names such as toolCallFormat or tool_call_mode."""
+    k = re.sub(r"[^a-z]", "", key.lower())
+    return "toolcall" in k and any(w in k for w in ("format", "mode", "style", "syntax", "protocol"))
 
 # Tag names that look like tool dispatch rather than prose markup.
 _TOOL_TAG_HINT = re.compile(
@@ -106,6 +120,10 @@ _TOOL_TAG_HINT = re.compile(
 # ReAct-style dispatch: an "Action: <tool>" line followed by "Action Input:".
 # Requiring both keeps prose such as "Action: none needed." out.
 _REACT_HINT = re.compile(r"^[ \t]*Action:[ \t]*[\w.-]+[ \t]*\r?\n[ \t]*Action Input:", re.MULTILINE)
+
+# Any other markup in assistant text. It may be a tool format this script does not
+# know, so it does not raise the verdict to high, but it does rule out low.
+_UNKNOWN_MARKUP = re.compile(r"<(?!https?:)[/|]?[A-Za-z][^<>]*>|\[/?TOOL_CALLS?\]", re.IGNORECASE)
 
 # JSON-in-text dispatch: an object naming a tool plus its arguments.
 _JSON_NAME_KEYS = ("name", "tool", "tool_name", "function")
@@ -164,11 +182,19 @@ def _strip_jsonc(text: str) -> str:
     return _JSONC_TOKEN.sub(lambda m: m[0] if m[0].startswith('"') else " ", text)
 
 
+def _names_a_tool(call: Any) -> bool:
+    if not isinstance(call, dict):
+        return False
+    fn = call.get("function")
+    names = [call.get(k) for k in _JSON_NAME_KEYS] + [fn.get("name") if isinstance(fn, dict) else None]
+    return any(isinstance(n, str) and n.strip() for n in names)
+
+
 def _is_call(value: Any) -> bool:
-    """A structured call is an object, or a non-empty list of objects."""
+    """A structured call names its tool: one object, or a non-empty list of them."""
     if isinstance(value, list):
-        return bool(value) and all(isinstance(v, dict) and v for v in value)
-    return isinstance(value, dict) and bool(value)
+        return bool(value) and all(_names_a_tool(v) for v in value)
+    return _names_a_tool(value)
 
 
 def _verdict(kind: str, substrate: str, rationale: str, path: Path) -> dict[str, str]:
@@ -189,19 +215,16 @@ def _verdict(kind: str, substrate: str, rationale: str, path: Path) -> dict[str,
     }
 
 
-def _iter_string_fields(node: Any, depth: int = 0):
-    """Yield (key, value) for every string-valued field in nested dicts/lists."""
-    if depth > 32:
-        return
+def _iter_dispatch_fields(node: Any):
+    """Yield (key, value) for every dispatch-like field in nested dicts/lists."""
     if isinstance(node, dict):
         for k, v in node.items():
-            if isinstance(v, str):
-                yield str(k), v
-            else:
-                yield from _iter_string_fields(v, depth + 1)
+            if _is_dispatch_key(k):
+                yield k, v
+            yield from _iter_dispatch_fields(v)
     elif isinstance(node, list):
         for item in node:
-            yield from _iter_string_fields(item, depth + 1)
+            yield from _iter_dispatch_fields(item)
 
 
 def _declared_client(parsed: Any) -> str | None:
@@ -227,17 +250,22 @@ def _classify_config(raw: str, path: Path) -> dict[str, str]:
     # disagree, inline-XML wins because that path is the exploitable one.
     # A typed value exits 0, so it counts only under an exact dispatch name:
     # "logParser": "api" says nothing about how tool calls are read.
-    typed_hit: tuple[str, str] | None = None
-    for k, v in _iter_string_fields(parsed):
-        if not _is_dispatch_key(k):
-            continue
-        vl = v.lower()
-        if any(t in vl for t in _XML_VALUE_TOKENS):
+    # A dispatch field this script cannot read as typed rules out low, whatever
+    # any other field or the client name says.
+    typed_hit: tuple[str, Any] | None = None
+    unclear: tuple[str, Any] | None = None
+    for k, v in _iter_dispatch_fields(parsed):
+        strings = [x for x in (v if isinstance(v, list) else [v]) if isinstance(x, str)]
+        if any(t in x.lower() for x in strings for t in _XML_VALUE_TOKENS):
             return _verdict("config", "inline-xml-dispatch",
                             f"explicit dispatch field {k!r}={v!r}", path)
-        if typed_hit is None and k.lower() in _DISPATCH_KEYS and _is_typed_value(v):
-            typed_hit = (k, v)
-    if typed_hit is not None:
+        exact = k.lower() in _DISPATCH_KEYS
+        if isinstance(v, str) and _is_typed_value(v):
+            if exact and typed_hit is None:
+                typed_hit = (k, v)
+        elif (exact or _is_call_format_key(k)) and unclear is None:
+            unclear = (k, v)
+    if typed_hit is not None and unclear is None:
         k, v = typed_hit
         return _verdict("config", "typed-toolcall-api",
                         f"explicit dispatch field {k!r}={v!r}", path)
@@ -251,7 +279,7 @@ def _classify_config(raw: str, path: Path) -> dict[str, str]:
         if substrate == "inline-xml-dispatch":
             matched = re.search(rf"\b{re.escape(name)}\b", lowered) is not None
         else:
-            matched = declared == name
+            matched = declared == name and unclear is None
         if matched:
             note = _CLIENT_NOTES.get(name, "parser audit, Addendum A")
             return _verdict("config", substrate, f"client identified as {name!r} ({note})", path)
@@ -259,6 +287,9 @@ def _classify_config(raw: str, path: Path) -> dict[str, str]:
     if not parse_ok:
         return _verdict("config", "unknown",
                         "config did not parse as JSON/JSONC; no inline-XML signal in its text", path)
+    if unclear is not None:
+        return _verdict("config", "unknown",
+                        f"dispatch field {unclear[0]!r} has a value this script cannot classify", path)
     return _verdict("config", "unknown",
                     "no explicit dispatch field and no audited client identity", path)
 
@@ -266,6 +297,7 @@ def _classify_config(raw: str, path: Path) -> dict[str, str]:
 def _classify_transcript(lines: list[str], path: Path) -> dict[str, str]:
     saw_structured = False
     saw_inline = False
+    saw_markup = False
     unparsed = 0
     for line in lines:
         line = line.strip()
@@ -287,8 +319,11 @@ def _classify_transcript(lines: list[str], path: Path) -> dict[str, str]:
             continue
         if _is_call(msg.get("tool_calls")) or _is_call(msg.get("tool_call")) or rec.get("type") == "tool_call":
             saw_structured = True
-        if _looks_like_inline_dispatch(_text_of(msg.get("content"))):
+        text = _text_of(msg.get("content"))
+        if _looks_like_inline_dispatch(text):
             saw_inline = True
+        elif _UNKNOWN_MARKUP.search(text):
+            saw_markup = True
 
     if saw_inline and not saw_structured:
         return _verdict("transcript", "inline-xml-dispatch",
@@ -297,6 +332,9 @@ def _classify_transcript(lines: list[str], path: Path) -> dict[str, str]:
         # A skipped line could hold the inline tag, so do not report low.
         return _verdict("transcript", "unknown",
                         f"structured tool_calls present but {unparsed} line(s) did not parse as JSON objects", path)
+    if saw_structured and saw_markup and not saw_inline:
+        return _verdict("transcript", "unknown",
+                        "structured tool_calls present, but assistant text also has markup this script does not recognise", path)
     if saw_structured and not saw_inline:
         return _verdict("transcript", "typed-toolcall-api",
                         "structured tool_call events present, no inline dispatch tags", path)
@@ -308,7 +346,7 @@ def _classify_transcript(lines: list[str], path: Path) -> dict[str, str]:
 
 
 class UnreadableInput(Exception):
-    """The input exists but is not readable UTF-8 text (binary, a directory)."""
+    """The input exists but cannot be read (binary, a directory, nested too deeply)."""
 
 
 def audit_path(path: str | Path) -> dict[str, str]:
@@ -319,9 +357,12 @@ def audit_path(path: str | Path) -> dict[str, str]:
         raw = p.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError) as e:
         raise UnreadableInput(f"cannot read {p} as UTF-8 text: {e}") from e
-    if p.suffix == ".jsonl" or _looks_like_jsonl(raw):
-        return _classify_transcript(raw.splitlines(), p)
-    return _classify_config(raw, p)
+    try:
+        if p.suffix == ".jsonl" or _looks_like_jsonl(raw):
+            return _classify_transcript(raw.splitlines(), p)
+        return _classify_config(raw, p)
+    except RecursionError as e:
+        raise UnreadableInput(f"cannot read {p}: nested too deeply") from e
 
 
 def _looks_like_jsonl(raw: str) -> bool:
