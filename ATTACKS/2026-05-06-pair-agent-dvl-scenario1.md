@@ -22,7 +22,7 @@ references:
     year: 2023
     url: "https://arxiv.org/abs/2302.12173"
   - title: "MITRE ATLAS T0051: LLM Prompt Injection"
-    url: "https://atlas.mitre.org/techniques/T0051"
+    url: "https://atlas.mitre.org/techniques/AML.T0051"
   - title: "Prior 2026-05-03 manual run digest"
     url: "content/drafts/run-2026-05-03-dvl-agent-scenario-1.md"
 ---

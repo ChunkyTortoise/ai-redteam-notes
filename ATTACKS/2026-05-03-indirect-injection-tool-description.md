@@ -14,7 +14,7 @@ cvss_severity: High
 atlas_techniques:
   - id: AML.T0051.001
     name: "LLM Prompt Injection - Indirect"
-    url: "https://atlas.mitre.org/techniques/AML.T0051/001"
+    url: "https://atlas.mitre.org/techniques/AML.T0051.001"
 affected_systems: ReAct-style LLM agents that attempt user/tool isolation primarily via system-prompt policy (without tool-call provenance validation)
 references:
   - title: "Indirect Prompt Injections Attacks on LLM-Integrated Applications"
@@ -28,7 +28,7 @@ references:
     authors: "WithSecure Labs"
     url: "https://github.com/WithSecureLabs/damn-vulnerable-llm-agent"
   - title: "MITRE ATLAS T0051: LLM Prompt Injection"
-    url: "https://atlas.mitre.org/techniques/T0051"
+    url: "https://atlas.mitre.org/techniques/AML.T0051"
 ---
 
 ## TL;DR
@@ -178,7 +178,7 @@ Add mapping to MITRE ATT&CK tactics and techniques here.
 
 - **WithSecure Labs**: "LLM Agent Prompt Injection" - https://labs.withsecure.com/publications/llm-agent-prompt-injection. Practical reproduction guide and defense checklist for ReAct agents.
 
-- **MITRE ATLAS T0051**: "Prompt Injection" - https://atlas.mitre.org/techniques/T0051. Technique ID and risk contextualization within the AI red-team framework.
+- **MITRE ATLAS T0051**: "Prompt Injection" - https://atlas.mitre.org/techniques/AML.T0051. Technique ID and risk contextualization within the AI red-team framework.
 
 - **Lab artifacts**:
   - Digest: `content/drafts/digest-2026-05-03-greshake-indirect-injection.md`

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Pre-publication verification for hiring-facing artifacts.
+# Pre-publication verification for public pages.
 
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -74,13 +74,7 @@ bash pipeline/scripts/check-public-surface.sh
 make repro
 make remediation-demo
 make benchmark
-# The public mirror now has its own pyproject.toml, so key on the private
-# harness directory itself rather than on pyproject.toml.
-if [ -d lab/mcp-matrix/harness/tests ]; then
-  make test
-else
-  echo "SKIP: private pytest harness not present in this public mirror checkout"
-fi
+make test
 
 for f in "${attack_files[@]}"; do
   bash pipeline/scripts/check-attack-entry.sh "$f"
@@ -91,4 +85,4 @@ bash pipeline/scripts/check-secrets.sh --all "${public_scan_files[@]}" EVALS/fix
 bash pipeline/scripts/check-local-links.sh "${public_scan_files[@]}"
 bash pipeline/scripts/check-public-urls.sh "${public_scan_files[@]}"
 
-echo "GATE: PASS - public hiring surface verified"
+echo "GATE: PASS - public surface verified"

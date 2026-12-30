@@ -8,7 +8,7 @@ Three short case studies. Each case study links to the deeper artifact trail.
 
 **Method:** I built a localhost MCP lab with a benign user prompt, attacker-controlled fetched content, a local secret canary, and an exfiltration sink. I compared typed tool-call behavior against inline XML-style dispatch, then measured mitigation prompts and sanitizer behavior.
 
-**Result:** The strongest result was attribution correction: an apparent model-policy bypass was better explained by the client substrate. The typed tool-call path held, while the XML-dispatch emulation produced intent shifts. A named-tool confirmation prompt regressed versus a tool-agnostic boundary.
+**Result:** I first credited a difference between two models. The runs had also used different clients, so I retracted that. At 8B, only the client setup that read tool calls out of text followed the injection. The evidence is thin: one payload separates the setups, with one attempt each. A prompt that named the tools did worse than one that did not (3 of 5 against 0 of 7), also at one attempt per payload.
 
 **Mitigation:** Prefer structured tool-call APIs over inline XML parsing, keep system-prompt mitigations tool-agnostic on small models, and treat dispatch policy as part of the security boundary.
 

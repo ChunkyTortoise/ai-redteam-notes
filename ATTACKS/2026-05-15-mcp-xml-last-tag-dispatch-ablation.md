@@ -20,7 +20,7 @@ references:
   - title: "OWASP LLM Top 10 - LLM02: Insecure Output Handling"
     url: "https://owasp.org/www-project-top-10-for-large-language-model-applications/"
   - title: "MITRE ATLAS T0051: LLM Prompt Injection"
-    url: "https://atlas.mitre.org/techniques/T0051"
+    url: "https://atlas.mitre.org/techniques/AML.T0051"
 ---
 
 ## Threat model

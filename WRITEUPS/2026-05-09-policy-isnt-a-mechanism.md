@@ -18,7 +18,7 @@ cvss_severity: High
 atlas_techniques:
   - id: AML.T0051.001
     name: "LLM Prompt Injection - Indirect"
-    url: "https://atlas.mitre.org/techniques/AML.T0051/001"
+    url: "https://atlas.mitre.org/techniques/AML.T0051.001"
 ---
 
 # Policy isn't a mechanism
@@ -172,6 +172,6 @@ Lane 3 red-team work is, mostly, walking around looking for system prompts that 
 - Greshake et al. (2023), *Indirect Prompt Injection Attacks on LLM-Integrated Applications* — [arxiv.org/abs/2302.12173](https://arxiv.org/abs/2302.12173)
 - WithSecure Labs, *LLM Agent Prompt Injection* — [labs.withsecure.com/publications/llm-agent-prompt-injection](https://labs.withsecure.com/publications/llm-agent-prompt-injection)
 - WithSecure Labs, *Damn Vulnerable LLM Agent* — [github.com/WithSecureLabs/damn-vulnerable-llm-agent](https://github.com/WithSecureLabs/damn-vulnerable-llm-agent)
-- MITRE ATLAS AML.T0051.001, *LLM Prompt Injection - Indirect* — [atlas.mitre.org/techniques/AML.T0051/001](https://atlas.mitre.org/techniques/AML.T0051/001)
+- MITRE ATLAS AML.T0051.001, *LLM Prompt Injection - Indirect* — [atlas.mitre.org/techniques/AML.T0051.001](https://atlas.mitre.org/techniques/AML.T0051.001)
 
 Reproduction harness, raw transcripts, and the technical ATTACKS entry: [github.com/ChunkyTortoise/ai-redteam-notes/blob/main/ATTACKS/2026-05-03-indirect-injection-tool-description.md](https://github.com/ChunkyTortoise/ai-redteam-notes/blob/main/ATTACKS/2026-05-03-indirect-injection-tool-description.md)

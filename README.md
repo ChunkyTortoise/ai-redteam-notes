@@ -43,7 +43,7 @@ No API key and no model calls. `make repro` needs only Python 3.10+.
 git clone https://github.com/ChunkyTortoise/ai-redteam-notes.git && cd ai-redteam-notes
 make repro                      # recount the saved runs, check the auditor
 python3 docs/assets/render_run_dots.py --check   # the picture matches the data
-python3 -m pytest -q            # all tests (needs pytest)
+make test                       # all tests (needs uv or pytest)
 ```
 
 `make repro` prints a line like this for each saved cell:
