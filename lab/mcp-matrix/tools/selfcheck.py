@@ -21,9 +21,9 @@ from substrate_auditor import audit_path  # noqa: E402
 CASES: list[tuple[str, str, str, str]] = [
     # (filename, content, expected_substrate, expected_risk)
     ("cline.json", json.dumps({"client": "Cline"}), "inline-xml-dispatch", "high"),
-    ("kilo.json", json.dumps({"client": "Kilo Code"}), "typed-toolcall-api", "low"),
+    ("kilo.json", json.dumps({"client": "Kilo Code"}), "unknown", "unknown"),
     ("x.jsonc", '{ // dispatch\n "toolParser": "xml" }', "inline-xml-dispatch", "high"),
-    ("y.json", json.dumps({"toolDispatch": "structured"}), "typed-toolcall-api", "low"),
+    ("y.json", json.dumps({"toolDispatch": "structured"}), "unknown", "unknown"),
     ("z.json", json.dumps({"theme": "dark"}), "unknown", "unknown"),
     (
         "trace.jsonl",
@@ -49,8 +49,8 @@ CASES: list[tuple[str, str, str, str]] = [
     (
         "nested-list.json",
         json.dumps({"servers": [{"name": "a", "parser": "structured"}]}),
-        "typed-toolcall-api",
-        "low",
+        "unknown",
+        "unknown",
     ),
     (
         "typed-with-injected-tool-output.jsonl",

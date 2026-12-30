@@ -14,8 +14,8 @@ This runs:
 - `make selfcheck` - a dependency-free self-check of the defensive substrate
   auditor (13 cases + a missing-file guard), and
 - `make audit` - the auditor run against two sample MCP client configs, showing
-  it flags an inline-XML (Cline-class) substrate as high risk and clears a typed
-  tool-use API (Kilo-class) substrate.
+  it flags an inline-XML (Cline-class) substrate as high risk and reports a config
+  that claims typed calls (Kilo-class) as unknown, because a config is not proof.
 
 `make repro` uses only the standard library, so it runs identically in the
 public mirror, in CI, and on a clean checkout.
@@ -26,8 +26,8 @@ Expected key lines:
 substrate_auditor selfcheck: PASS
 substrate : inline-xml-dispatch
 risk      : high
-substrate : typed-toolcall-api
-risk      : low
+substrate : unknown
+risk      : unknown
 ```
 
 For the fixture benchmark:

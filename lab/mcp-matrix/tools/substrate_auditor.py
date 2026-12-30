@@ -10,6 +10,8 @@ more often than one 8B model, so a larger model is no reason to skip this).
 
 This is a heuristic, not a guarantee. It flags a likely-risky substrate from
 declarative signals; it cannot prove the absence of an inline-XML dispatch path.
+A config is rated high or unknown, never low: its field names are not standardised,
+so what it says about typed calls is shown as a claim. Only a transcript can be low.
 Confirm against the client's actual dispatch code when the verdict matters.
 
 stdlib only (json, re, sys, argparse, pathlib) so it runs in CI and via
@@ -77,63 +79,58 @@ _DISPATCH_KEYS = {
     "substrate", "parser", "dispatch",
 }
 _XML_VALUE_TOKENS = ("xml", "inline", "tag")
-# A typed verdict exits 0, so the whole value must be made of these words. Prose
-# such as "not structured, reads text" stays unknown.
-_TYPED_CORE = {"typed", "structured", "toolcall", "toolcalls", "function", "functions", "api"}
-_TYPED_FILLER = {"native", "tool", "tools", "call", "calls", "calling", "use", "json", "schema"}
-
-
-def _is_typed_value(value: str) -> bool:
-    # A symbol can carry doubt or negation ("!structured", "structured?"), so only
-    # plain separators are allowed between the words.
-    if not re.fullmatch(r"[a-z _./-]+", value.lower().strip()):
-        return False
-    words = re.findall(r"[^\W_]+", value.lower())
-    # "json tool calls" may be JSON written in the model's text, which is the risky kind.
-    if "json" in words and not {"typed", "structured", "native"} & set(words):
-        return False
-    return (bool(words) and all(w in _TYPED_CORE | _TYPED_FILLER for w in words)
-            and (any(w in _TYPED_CORE for w in words) or bool(re.search(r"tool[-_ ]calls?", value.lower()))))
-
-
-# Names that say how the client reads tool calls, compared as a whole after dropping
-# case and separators. "toolCallModel" and "eventDispatcher" are not such names.
-_DISPATCH_NAME = re.compile(
-    r"(?:.*tools?(?:calls?|calling|uses?)?(?:dispatch(?:er|ing)?|pars(?:er|ing))"
-    r"|dispatch(?:er|ing)?)(?:mode|format|type|kind|syntax|protocol|strategy)?")
-_CALL_FORMAT_NAME = re.compile(r"(.*)tools?(?:calls?|calling|uses?)(?:mode|format|syntax|protocol)")
+# Names such as toolCallFormat, tool_call_mode or toolProtocol, after dropping case and
+# separators. "toolCallModel" and "toolCallDisplayMode" do not match.
+_CALL_FORMAT_NAME = re.compile(
+    r"(?:tool|function)s?(?:calls?|calling|uses?)(?:format(?!t)|syntax|protocol|mode(?!l))")
+# Looser names, such as toolProtocol or toolCallStyle. "inline" is an ordinary value
+# there, so these count only when the value says xml.
+_LOOSE_FORMAT_NAME = re.compile(
+    r"(?:tool|function)s?(?:(?:calls?|calling|uses?)style|format(?!t)|syntax|protocol)")
+_BARE_DISPATCH_NAME = re.compile(
+    r"dispatch(?:er|ing)?s?(?:mode|format|type|kind|syntax|protocol|strategy)?")
 _DISPLAY_WORDS = ("display", "render", "show", "view", "log", "theme")
 # Under a server entry, these bare names describe that server, not the client.
 _SERVER_KEYS = {"mcpservers", "servers"}
-_GENERIC_NAMES = {"parser", "dispatch", "dispatcher"}
 
 
 def _squash(key: str) -> str:
     return re.sub(r"[^a-z0-9]", "", key.lower())
 
 
-def _may_say_xml(key: str) -> bool:
-    """Broad match: an XML value here raises the verdict, so a loose name is safe."""
-    k = key.lower()
-    return k in _DISPATCH_KEYS or "dispatch" in k or "parser" in k or _names_dispatch(key, False)
-
-
-def _reads_as_typed(value: Any) -> bool:
-    """Typed enough not to block low. "native" alone is too thin to earn low by itself."""
-    items = value if isinstance(value, list) else [value]
-    return bool(items) and all(
-        isinstance(x, str) and (_is_typed_value(x) or x.strip().lower() == "native") for x in items)
-
-
-def _names_dispatch(key: str, in_server: bool) -> bool:
-    """True if this field says how tool calls are read. An unclear value then rules out low."""
+def _matches(name: re.Pattern[str], key: str) -> bool:
     k = _squash(key)
-    if in_server and k in _GENERIC_NAMES:
-        return False
-    if key.lower() in _DISPATCH_KEYS or _DISPATCH_NAME.fullmatch(k):
+    return bool(name.search(k)) and not any(w in k for w in _DISPLAY_WORDS)
+
+
+def _is_tool_parse_name(key: str) -> bool:
+    """"tool" followed, anywhere later, by a word for dispatch or parsing."""
+    _, found, rest = _squash(key).partition("tool")
+    return bool(found) and any(w in rest for w in ("dispatch", "parser", "parsing"))
+
+
+def _is_dispatch_key(key: str) -> bool:
+    """Broad match for one XML value: a loose name costs a false high, not a false low."""
+    k = key.lower()
+    return (k in _DISPATCH_KEYS or "dispatch" in k or "parser" in k
+            or _is_tool_parse_name(key) or _matches(_CALL_FORMAT_NAME, key))
+
+
+def _names_tool_dispatch(key: str, in_server: bool) -> bool:
+    """Narrow match, for lists and the reason. "parsers": ["html", "xml"] is an ordinary setting."""
+    k = _squash(key)
+    if _matches(_CALL_FORMAT_NAME, key) or _is_tool_parse_name(key):
         return True
-    fmt = _CALL_FORMAT_NAME.fullmatch(k)
-    return bool(fmt) and not any(w in fmt[1] for w in _DISPLAY_WORDS)
+    return not in_server and (key.lower() in _DISPATCH_KEYS or bool(_BARE_DISPATCH_NAME.fullmatch(k)))
+
+
+def _says_xml(key: str, value: Any, in_server: bool) -> bool:
+    values = value if isinstance(value, list) else [value]
+    texts = [x.lower() for x in values if isinstance(x, str)]
+    named = _names_tool_dispatch(key, in_server) if isinstance(value, list) else _is_dispatch_key(key)
+    if named:
+        return any(t in x for x in texts for t in _XML_VALUE_TOKENS)
+    return _matches(_LOOSE_FORMAT_NAME, key) and any("xml" in x for x in texts)
 
 
 # Tag names that look like tool dispatch rather than prose markup.
@@ -203,7 +200,7 @@ def _text_of(content: Any) -> str:
     return ""
 
 
-_JSONC_TOKEN = re.compile(r'"(?:\\.|[^"\\])*"|//[^\n]*|/\*.*?\*/', re.DOTALL)
+_JSONC_TOKEN = re.compile(r'"(?:\\.|[^"\\])*"?|//[^\n]*|/\*.*?\*/', re.DOTALL)
 
 
 def _strip_jsonc(text: str) -> str:
@@ -274,57 +271,33 @@ def _classify_config(raw: str, path: Path) -> dict[str, str]:
         parsed = None
         parse_ok = False
 
-    # 1. Explicit dispatch field wins, at any nesting depth. If fields
-    # disagree, inline-XML wins because that path is the exploitable one.
-    # A typed value exits 0, so it counts only under an exact dispatch name:
-    # "logParser": "api" says nothing about how tool calls are read.
-    # A dispatch field this script cannot read as typed rules out low, whatever
-    # any other field or the client name says.
-    typed_hit: tuple[str, Any] | None = None
-    unclear: tuple[str, Any] | None = None
+    # 1. An inline-XML value in a dispatch field, at any nesting depth, is high.
+    # The reason names the field but not its value, which could be a secret.
+    claims = []
     for k, v, in_server in _iter_fields(parsed):
-        names_dispatch = _names_dispatch(k, in_server)
-        if isinstance(v, str) and _may_say_xml(k):
-            strings = [v]
-        elif isinstance(v, list) and names_dispatch:
-            strings = [x for x in v if isinstance(x, str)]
-        else:
-            strings = []
-        if any(t in x.lower() for x in strings for t in _XML_VALUE_TOKENS):
+        if _says_xml(k, v, in_server):
             return _verdict("config", "inline-xml-dispatch",
-                            f"explicit dispatch field {k!r}={v!r}", path)
-        if isinstance(v, str) and _is_typed_value(v):
-            if k.lower() in _DISPATCH_KEYS and typed_hit is None:
-                typed_hit = (k, v)
-        elif names_dispatch and not _reads_as_typed(v) and unclear is None:
-            unclear = (k, v)
-    if typed_hit is not None and unclear is None:
-        k, v = typed_hit
-        return _verdict("config", "typed-toolcall-api",
-                        f"explicit dispatch field {k!r}={v!r}", path)
+                            f"dispatch field {k!r} has an inline-XML value", path)
+        if not claims and _names_tool_dispatch(k, in_server):
+            claims.append(f"config has a dispatch field {k!r} not read as inline-XML")
 
-    # 2. Known client identity. A risky client's name anywhere in the text
-    # raises the verdict. A typed client's name lowers it to exit 0, so it only
-    # counts as the whole value of the file's own top-level client field: a
-    # note, URL or server entry that mentions the name is not an identity.
-    declared = _declared_client(parsed)
+    # 2. A risky client's name anywhere in the text is high. A client audited as typed
+    # is only reported, and only from the file's own top-level client field.
     for name, substrate in _CLIENT_REGISTRY.items():
-        if substrate == "inline-xml-dispatch":
-            matched = re.search(rf"\b{re.escape(name)}\b", lowered) is not None
-        else:
-            matched = declared == name and unclear is None
-        if matched:
-            note = _CLIENT_NOTES.get(name, "parser audit, Addendum A")
-            return _verdict("config", substrate, f"client identified as {name!r} ({note})", path)
+        if substrate == "inline-xml-dispatch" and re.search(rf"\b{re.escape(name)}\b", lowered):
+            return _verdict("config", substrate, f"client identified as {name!r} ({_CLIENT_NOTES[name]})", path)
+    declared = _declared_client(parsed)
+    if declared in _CLIENT_REGISTRY:
+        claims.append(f"config names client {declared!r}, listed as typed in Addendum A")
 
     if not parse_ok:
         return _verdict("config", "unknown",
-                        "config did not parse as JSON/JSONC; no inline-XML signal in its text", path)
-    if unclear is not None:
+                        "config did not parse as JSON/JSONC, so its fields were not checked", path)
+    if claims:
         return _verdict("config", "unknown",
-                        f"dispatch field {unclear[0]!r} has a value this script cannot classify", path)
+                        f"{'; '.join(claims)}; that is not proof of how the client reads tool calls", path)
     return _verdict("config", "unknown",
-                    "no explicit dispatch field and no audited client identity", path)
+                    "no recognised dispatch field and no audited client identity", path)
 
 
 def _classify_transcript(lines: list[str], path: Path) -> dict[str, str]:
@@ -417,7 +390,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("path", help="path to an MCP client config (JSON/JSONC) or a transcript (JSONL)")
     ap.add_argument("--json", action="store_true", help="emit the verdict as JSON")
     ap.add_argument("--strict", action="store_true",
-                    help="also exit 1 when the substrate is unknown (for gating unreviewed clients)")
+                    help="also exit 1 when the substrate is unknown, which includes every config not rated high")
     ap.add_argument("--expect-risk", choices=("high", "low", "unknown"), help="return 0 only if the observed risk matches")
     ns = ap.parse_args(argv)
 

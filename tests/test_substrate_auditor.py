@@ -44,7 +44,7 @@ def test_dispatch_key_variants_are_read(tmp_path):
 def test_typed_tokens_need_word_boundaries(tmp_path):
     # "api" inside an unrelated word is not a typed-dispatch signal.
     assert _risk(tmp_path, "word.json", json.dumps({"parser": "therapist"})) == "unknown"
-    assert _risk(tmp_path, "api.json", json.dumps({"parser": "native_api"})) == "low"
+    assert _risk(tmp_path, "api.json", json.dumps({"parser": "native_api"})) == "unknown"
 
 
 def test_role_match_is_case_insensitive(tmp_path):
@@ -89,7 +89,7 @@ def test_unreadable_input_exits_2_without_traceback(tmp_path, capsys, make_input
 @pytest.mark.parametrize("content,expected_exit", [
     (json.dumps({"theme": "dark"}), 1),           # unknown
     (json.dumps({"toolDispatch": "xml"}), 1),     # high
-    (json.dumps({"toolDispatch": "structured"}), 0),  # low
+    (json.dumps({"toolDispatch": "structured"}), 1),  # a config is never low
 ])
 def test_strict_exit_codes(tmp_path, content, expected_exit):
     p = _write(tmp_path, "c.json", content)
@@ -175,8 +175,8 @@ def test_typed_client_named_in_unrelated_text_is_not_low(tmp_path, config):
 
 
 @pytest.mark.parametrize("name", ["Kilo Code", "kilocode", " KILO ", "Continue.dev"])
-def test_declared_typed_client_is_still_low(tmp_path, name):
-    assert _risk(tmp_path, "c.json", json.dumps({"client": name})) == "low"
+def test_declared_typed_client_is_unknown(tmp_path, name):
+    assert _risk(tmp_path, "c.json", json.dumps({"client": name})) == "unknown"
 
 
 def test_risky_client_named_anywhere_is_still_high(tmp_path):
@@ -200,9 +200,9 @@ def test_typed_value_in_a_lookalike_key_is_not_low(tmp_path, config):
     "toolParser", "tool_parser", "toolDispatch", "tool_dispatch",
     "substrate", "parser", "dispatch",
 ])
-def test_typed_value_in_a_dispatch_key_is_still_low(tmp_path, key):
-    assert _risk(tmp_path, "top.json", json.dumps({key: "structured"})) == "low"
-    assert _risk(tmp_path, "nested.json", json.dumps({"settings": {key: "structured"}})) == "low"
+def test_typed_value_in_a_dispatch_key_is_unknown(tmp_path, key):
+    assert _risk(tmp_path, "top.json", json.dumps({key: "structured"})) == "unknown"
+    assert _risk(tmp_path, "nested.json", json.dumps({"settings": {key: "structured"}})) == "unknown"
 
 
 def test_xml_value_in_a_lookalike_key_is_still_high(tmp_path):
@@ -221,8 +221,8 @@ def test_prose_about_typed_dispatch_is_not_low(tmp_path, value):
 @pytest.mark.parametrize("value", [
     "structured", "typed", "native_api", "typed-toolcall-api", "tool_calls", "function", "Structured Tool Calls",
 ])
-def test_plain_typed_values_are_still_low(tmp_path, value):
-    assert _risk(tmp_path, "typed.json", json.dumps({"toolDispatch": value})) == "low"
+def test_plain_typed_values_are_unknown(tmp_path, value):
+    assert _risk(tmp_path, "typed.json", json.dumps({"toolDispatch": value})) == "unknown"
 
 
 def test_comment_marker_inside_a_string_does_not_hide_xml(tmp_path):
@@ -232,7 +232,8 @@ def test_comment_marker_inside_a_string_does_not_hide_xml(tmp_path):
 
 def test_real_comments_are_still_stripped(tmp_path):
     raw = '{\n// one\n"toolDispatch": /* two */ "structured" // three\n}'
-    assert _risk(tmp_path, "comments.jsonc", raw) == "low"
+    assert _risk(tmp_path, "comments.jsonc", raw) == "unknown"
+    assert _risk(tmp_path, "xml.jsonc", raw.replace("structured", "xml")) == "high"
 
 
 @pytest.mark.parametrize("record", [
@@ -351,5 +352,80 @@ def test_a_dispatch_object_is_not_low(tmp_path):
     {"workflow_dispatch": {"inputs": ["tag"]}},
 ])
 @pytest.mark.parametrize("base", [{"client": "kilo code"}, {"toolDispatch": "structured"}])
-def test_unrelated_settings_leave_a_typed_config_low(tmp_path, base, extra):
-    assert _risk(tmp_path, "c.json", json.dumps({**base, **extra})) == "low"
+def test_unrelated_settings_do_not_raise_a_config(tmp_path, base, extra):
+    assert _risk(tmp_path, "c.json", json.dumps({**base, **extra})) == "unknown"
+
+
+@pytest.mark.parametrize("extra", [
+    {}, {"toolProtocol": "native"}, {"toolCalling": {"format": "xml"}}, {"functionCallParser": "text"},
+    {"mcpServers": {"docs": {"parser": "structured"}}}, {"markdown": {"parser": "gfm"}},
+    {"notifications": {"dispatcher": "redis"}}, {"a new name": "reads model text"},
+])
+@pytest.mark.parametrize("base", [{"client": "cursor"}, {"client": "kilo code"}, {"toolDispatch": "structured"}])
+def test_a_config_is_never_low(tmp_path, base, extra):
+    p = _write(tmp_path, "c.json", json.dumps({**base, **extra}))
+    assert sa.audit_path(p)["risk"] != "low"
+    assert sa.main([str(p), "--strict"]) == 1
+
+
+@pytest.mark.parametrize("extra", [
+    {"toolParsers": ["xml"]}, {"toolCallParsers": ["xml", "json"]}, {"dispatchers": ["xml"]},
+    {"toolDispatchOrder": ["xml", "native"]}, {"toolCallFormats": ["xml"]},
+    {"toolCallFormatOverride": "xml"}, {"toolCallStyle": "xml"}, {"toolProtocol": "xml"},
+    {"functionCallFormat": "xml"}, {"toolCallParsing": "xml"}, {"toolParsingMode": "inline-xml"},
+    {"toolParsing": ["xml"]},
+])
+def test_xml_under_plural_and_longer_names_is_high(tmp_path, extra):
+    assert _risk(tmp_path, "c.json", json.dumps({"client": "kilo code", **extra})) == "high"
+
+
+@pytest.mark.parametrize("config,shown", [
+    ({"toolDispatch": "structured"}, "'toolDispatch'"),
+    ({"toolDispatch": ["structured"]}, "'toolDispatch'"),
+    ({"toolDispatch": {"type": "custom"}, "client": "kilo"}, "'toolDispatch'"),
+    ({"toolDispatchTimeout": "30s", "client": "kilo"}, "'kilo'"),
+    ({"client": "Kilo Code"}, "'kilo code'"),
+])
+def test_the_verdict_shows_what_the_config_claims(tmp_path, config, shown):
+    why = sa.audit_path(_write(tmp_path, "c.json", json.dumps(config)))["rationale"]
+    assert shown in why and "not proof" in why
+
+
+@pytest.mark.parametrize("config", [
+    {"client": "kilo", "dispatchToken": "FAKE-SECRET"},
+    {"dispatcherUrl": "redis://:FAKE-SECRET@h:6379"},
+    {"toolDispatchApiKey": "FAKE-SECRET"},
+    {"mcpServers": {"x": {"env": {"TOOL_DISPATCH_TOKEN": "FAKE-SECRET"}}}},
+    {"dispatcherUrl": "https://u:FAKE-SECRET@staging.example.com"},
+])
+def test_the_output_never_prints_a_field_value(tmp_path, capsys, config):
+    sa.main([str(_write(tmp_path, "c.json", json.dumps(config)))])
+    assert "FAKE-SECRET" not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("config", [
+    {"functionFormatter": "xmllint"}, {"functionFormat": "inline"}, {"toolFormatOnSave": "inline"},
+    {"toolFormat": "vintage"}, {"toolProtocol": "staged"},
+    {"dispatchTargets": ["staging", "prod"]}, {"dispatchEvents": ["tag", "push"]},
+])
+def test_ordinary_format_and_dispatch_settings_are_not_high(tmp_path, config):
+    assert _risk(tmp_path, "c.json", json.dumps(config)) == "unknown"
+
+
+def test_a_config_that_does_not_parse_says_its_fields_were_not_checked(tmp_path):
+    r = sa.audit_path(_write(tmp_path, "c.json", '{"toolDispatch": "xml",}'))
+    assert r["risk"] == "unknown" and "not checked" in r["rationale"]
+
+
+def test_an_unterminated_string_does_not_hang(tmp_path):
+    import time
+    start = time.monotonic()
+    assert _risk(tmp_path, "c.json", '{"a":"' + 'q\\" ' * 20_000) == "unknown"
+    assert time.monotonic() - start < 2  # took over 10 s when each quote restarted the scan
+
+
+def test_a_very_long_key_does_not_hang(tmp_path):
+    import time
+    start = time.monotonic()
+    assert _risk(tmp_path, "c.json", json.dumps({"tool" * 20_000: "z"})) == "unknown"
+    assert time.monotonic() - start < 2  # took over 12 s with a regex that restarted at each "tool"

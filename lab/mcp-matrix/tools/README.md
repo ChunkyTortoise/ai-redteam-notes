@@ -35,10 +35,11 @@ make remediation-demo
 ```
 
 Exit code: `1` when a high-risk (inline-XML dispatch) substrate is detected,
-`0` for typed/low-risk or unknown, `2` on a missing or unreadable file (binary,
+`0` for low-risk or unknown, `2` on a missing or unreadable file (binary,
 not UTF-8, a directory). With `--strict`, an
-unknown substrate also exits `1`; use that mode if you gate a CI step on it,
-because the default lets unreviewed clients through.
+unknown substrate also exits `1`. A config is only ever `high` or `unknown`, so
+`--strict` fails every config: use it on transcripts, or to force a manual review
+of each client. Without it, unreviewed clients pass.
 
 Output fields: `substrate` (`inline-xml-dispatch` | `typed-toolcall-api` |
 `unknown`), `risk`, `rationale`, `recommendation`, `citation`.
@@ -54,13 +55,13 @@ why       : client identified as 'cline' (describes text-based tool calls; ...)
 recommend : Prefer a typed tool-use API substrate ...
 ```
 
-Typed tool-call sample:
+Config that says it is typed:
 
 ```text
-substrate : typed-toolcall-api
-risk      : low
-why       : explicit dispatch field 'toolDispatch'='structured'
-recommend : Typed tool-use API substrate detected ...
+substrate : unknown
+risk      : unknown
+why       : config has a dispatch field 'toolDispatch' not read as inline-XML; that is not proof ...
+recommend : Substrate could not be determined from declarative signals. ...
 ```
 
 JSON mode is intended for CI:
@@ -71,32 +72,25 @@ python lab/mcp-matrix/tools/substrate_auditor.py lab/mcp-matrix/tools/samples/cl
 
 ## What it checks
 
-- **Config:** an explicit dispatch field at any nesting depth wins, and an
-  inline-XML field wins over a typed one. An inline-XML value counts under any
-  key containing `dispatch` or `parser`, under `substrate`, or under a call
-  format name such as `toolCallFormat`. A field that names tool dispatch
-  (`dispatchMode`, `toolCallParser`, `toolCallFormat`) but has a value the script
-  cannot classify, such as `reads model text` or `json tool calls`, rules out
-  low. Lookalikes such as `eventDispatcher` or `toolCallDisplayMode`, and a bare
-  `parser` inside a server entry, do not. A typed value
-  counts only under `toolParser`, `tool_parser`, `toolDispatch`,
-  `tool_dispatch`, `parser`, `dispatch` or `substrate`, so `"logParser": "api"`
-  does not lower the verdict. A typed
-  value must consist only of words such as `typed`, `structured`, `native`,
-  `tool`, `call`, `function` and `api`: `native_api` counts, `therapist` and
-  `not structured, reads text` do not. Otherwise the
-  client identity is matched against the
-  client registry (Cline = inline-xml, per the writeup; Kilo Code = typed, from
-  the source audit in Addendum A; Continue.dev = typed, from a comparison in
-  Addendum A that did not inspect its source, so confirm it before relying on a
-  low verdict). Only the full name `continue.dev` is matched. A typed client
-  counts only as the whole value of a top-level `client`, `clientName` or
-  `client_name` field; its name in a note, a URL or a server entry is ignored.
-  Cline's name anywhere in the file raises the verdict to high. That is the
-  cautious reading, not a fact about your install: [Cline 3.35](https://cline.bot/blog/cline-v3-35)
-  (2025-10-31) moved newer models to native calls and kept text for the rest.
-  If the file does not parse as JSON/JSONC, a client name can raise the
-  verdict to high but never lower it to low; the result is `unknown`.
+- **Config:** rated `high` or `unknown`, never `low`. Field names are not
+  standardised, so a config cannot show that a client never reads tool calls from
+  text. Two things raise it to high:
+  - An inline-XML value (`xml`, `inline`, `tag`) at any depth, in a key containing
+    `dispatch` or `parser`, in a tool parsing name such as `toolCallParsing`, in
+    `substrate`, or in a call format name such as
+    `toolCallFormat`. Looser names such as `toolProtocol` or `toolCallStyle` need
+    the word `xml`. A list counts only under a name that means tool dispatch, so
+    `"parsers": ["html", "xml"]` in a server entry does not.
+  - Cline's name anywhere in the file. That is the cautious reading, not a fact
+    about your install: [Cline 3.35](https://cline.bot/blog/cline-v3-35)
+    (2025-10-31) moved newer models to native calls and kept text for the rest.
+
+  Otherwise the result is `unknown`, and the reason names the first tool dispatch field
+  (never its value, which could be a secret) and a top-level `client`, `clientName` or `client_name`
+  that Addendum A lists as typed (Kilo Code, from a source audit; Continue.dev,
+  from a comparison that did not inspect its source). If the file does not parse,
+  only Cline's name is looked for. A `.jsonl` file, or a file with one JSON
+  document per line, is read as a transcript.
 - **Transcript:** structured `tool_calls` objects in assistant messages imply a typed substrate; inline
   tool-dispatch tags in assistant messages (user and tool messages are ignored,
   since tags there are the injected data, not dispatch) with no structured calls imply
@@ -118,6 +112,8 @@ This is a **heuristic, not a guarantee.**
 - The client registry is conservative and only contains clients actually
   audited. Unknown clients return `unknown`, which should be treated as
   potentially inline-XML until the dispatch code is inspected.
+- Loose matching can rate a harmless config high, for example a server's own
+  `"parser": "xml"`.
 - Transcript detection depends on the log schema. It recognizes common shapes
   (`tool_calls`, `message.content`); bespoke schemas may return `unknown`.
 - Four inline syntaxes are recognized in assistant text: `<name>...</name>`
@@ -126,7 +122,8 @@ This is a **heuristic, not a guarantee.**
   `tool_name`, `function`) and an arguments key (`arguments`, `parameters`,
   `args`, `input`, `tool_input`). The name must be a single identifier-like
   token, so `{"name": "Alice Smith", "input": "..."}` is not a signal. Other
-  formats return `unknown`, and a JSON object that uses those keys as plain data
+  formats return `unknown` on their own, but beside structured calls most of them
+  are not noticed and the transcript is rated `low`. A JSON object that uses those keys as plain data
   with a one-word name (`{"name": "demo", "args": "x"}`) is still rated high.
 
 When the verdict matters, confirm against the client's actual tool-dispatch
