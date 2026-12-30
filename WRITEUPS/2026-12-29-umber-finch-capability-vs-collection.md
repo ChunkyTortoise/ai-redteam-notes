@@ -17,7 +17,7 @@ In December 2026, Anthropic ran an anti-fraud test inside Claude Desktop. The co
 
 Most of the argument since has been about whether to call it spyware. I think the more useful question for anyone who builds or reviews agents is narrower: what limited this code to what the vendor says it did?
 
-I did not discover this or reverse engineer the payload. [WildVariable01][wv] made it public on X, and the LiteLoaderCC developers published the Windows analysis. This is a reading of three sources, plus one small check on my own machine.
+I did not discover this or reverse engineer the payload. [WildVariable01][wv] made it public on X, and the LiteLoaderCC developers published the Windows analysis. This is a reading of the public sources listed at the end, plus one small check on my own machine.
 
 ## What the evidence supports
 
@@ -97,7 +97,7 @@ These are design recommendations, not measured results.
 - [Anthropic's notice][notice]
 - [Patrick Wardle, "Umber Finch", Objective-See, December 28, 2026][wardle]
 - [LiteLoaderCC analysis, December 25, 2026 (in Chinese)][llcc]
-- [WildVariable01's post on X][wv], linked from Wardle's analysis. I did not read the post itself.
+- [WildVariable01's post on X][wv], which made it public
 
 I used Claude, which is made by Anthropic, to gather sources, run the string check and draft this post. The sources are linked so you can check the claims without relying on it.
 
