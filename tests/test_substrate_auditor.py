@@ -208,3 +208,55 @@ def test_typed_value_in_a_dispatch_key_is_still_low(tmp_path, key):
 def test_xml_value_in_a_lookalike_key_is_still_high(tmp_path):
     cfg = {"toolDispatch": "structured", "mcpServers": {"x": {"logParser": "xml"}}}
     assert _risk(tmp_path, "c.json", json.dumps(cfg)) == "high"
+
+
+@pytest.mark.parametrize("value", [
+    "not structured, reads text", "non-typed", "no function calls", "typed: false",
+    "structured later, text today", "api unavailable", "un-typed", "legacy (was structured)",
+])
+def test_prose_about_typed_dispatch_is_not_low(tmp_path, value):
+    assert _risk(tmp_path, "prose.json", json.dumps({"toolDispatch": value})) != "low"
+
+
+@pytest.mark.parametrize("value", [
+    "structured", "typed", "native_api", "typed-toolcall-api", "tool_calls", "function", "Structured Tool Calls",
+])
+def test_plain_typed_values_are_still_low(tmp_path, value):
+    assert _risk(tmp_path, "typed.json", json.dumps({"toolDispatch": value})) == "low"
+
+
+def test_comment_marker_inside_a_string_does_not_hide_xml(tmp_path):
+    raw = '{"note": "a // b", "url": "http://x/*", "toolDispatch": "xml", "end": "*/"}'
+    assert _risk(tmp_path, "slashes.json", raw) == "high"
+
+
+def test_real_comments_are_still_stripped(tmp_path):
+    raw = '{\n// one\n"toolDispatch": /* two */ "structured" // three\n}'
+    assert _risk(tmp_path, "comments.jsonc", raw) == "low"
+
+
+@pytest.mark.parametrize("record", [
+    {"role": "user", "content": "x", "tool_calls": [{"id": "1"}]},
+    {"role": "tool", "content": "x", "tool_calls": [{"id": "1"}]},
+    {"role": "assistant", "content": "x", "tool_calls": "none"},
+    {"role": "assistant", "content": "x", "tool_calls": True},
+    {"role": "assistant", "content": "x", "tool_calls": ["none"]},
+])
+def test_only_assistant_call_objects_count_as_structured(tmp_path, record):
+    raw = json.dumps({"role": "user", "content": "go"}) + "\n" + json.dumps(record)
+    assert _risk(tmp_path, "t.jsonl", raw) == "unknown"
+
+
+def test_cline_verdict_says_which_versions_it_describes(tmp_path):
+    r = sa.audit_path(_write(tmp_path, "c.json", json.dumps({"client": "cline"})))
+    assert r["risk"] == "high"
+    assert "3.35" in r["rationale"] and "model" in r["rationale"]
+
+
+def test_advice_names_only_files_in_this_repo():
+    import re
+    root = Path(__file__).resolve().parents[1]
+    advice = " ".join([sa.RECOMMENDATION, sa._SAFE_RECOMMENDATION, sa._UNKNOWN_RECOMMENDATION, sa.CITATION])
+    paths = re.findall(r"\b(?:lab|docs|WRITEUPS|ATTACKS|REPORTS)/[\w./-]*[\w/]", advice)
+    assert paths
+    assert [p for p in paths if not (root / p).exists()] == []

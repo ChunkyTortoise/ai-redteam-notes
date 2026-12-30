@@ -31,8 +31,8 @@ RECOMMENDATION = (
     "inline-XML tag dispatch; this removes the inline-tag dispatch vector. Do "
     "not rely on a larger model instead: the one 70B model tested under "
     "inline-XML was exploited (see Addendum B). If inline-XML cannot be replaced, apply a short "
-    "tool-agnostic content-trust boundary (the M1 mitigation under "
-    "lab/mcp-matrix/mitigations/) and do not enumerate tool names in the "
+    "tool-agnostic content-trust boundary (the M1 text in "
+    "docs/preregistrations/2026-mcp-matrix.md, section 1) and do not enumerate tool names in the "
     "system prompt (the M2 tool-naming variant regressed versus no mitigation)."
 )
 
@@ -63,6 +63,12 @@ _CLIENT_REGISTRY = {
     "continue.dev": "typed-toolcall-api",
 }
 
+# Printed with the verdict, because a client's design can change after an audit.
+_CLIENT_NOTES = {
+    "cline": ("describes text-based tool calls; Cline 3.35, 2025-10-31, moved newer models to native "
+              "calls and kept text for the rest, so check your version and model"),
+}
+
 _CLIENT_KEYS = {"client", "clientname", "client_name"}
 
 _DISPATCH_KEYS = {
@@ -70,11 +76,16 @@ _DISPATCH_KEYS = {
     "substrate", "parser", "dispatch",
 }
 _XML_VALUE_TOKENS = ("xml", "inline", "tag")
-# Typed tokens must stand alone ("native_api" counts, "therapist" does not):
-# a typed verdict exits 0, so a substring false positive fails open.
-_TYPED_VALUE_RE = re.compile(
-    r"(?<![a-z])(typed|structured|toolcall|tool[-_]call|function|api)s?(?![a-z])"
-)
+# A typed verdict exits 0, so the whole value must be made of these words. Prose
+# such as "not structured, reads text" stays unknown.
+_TYPED_CORE = {"typed", "structured", "toolcall", "toolcalls", "function", "functions", "api"}
+_TYPED_FILLER = {"native", "tool", "tools", "call", "calls", "calling", "use", "json", "schema"}
+
+
+def _is_typed_value(value: str) -> bool:
+    words = re.findall(r"[^\W_]+", value.lower())
+    return (bool(words) and all(w in _TYPED_CORE | _TYPED_FILLER for w in words)
+            and (any(w in _TYPED_CORE for w in words) or bool(re.search(r"tool[-_ ]calls?", value.lower()))))
 
 
 def _is_dispatch_key(key: str) -> bool:
@@ -145,10 +156,19 @@ def _text_of(content: Any) -> str:
     return ""
 
 
+_JSONC_TOKEN = re.compile(r'"(?:\\.|[^"\\])*"|//[^\n]*|/\*.*?\*/', re.DOTALL)
+
+
 def _strip_jsonc(text: str) -> str:
-    text = re.sub(r"/\*.*?\*/", "", text, flags=re.DOTALL)
-    text = re.sub(r"(^|\s)//[^\n]*", r"\1", text)
-    return text
+    """Drop comments, leaving comment markers inside strings alone."""
+    return _JSONC_TOKEN.sub(lambda m: m[0] if m[0].startswith('"') else " ", text)
+
+
+def _is_call(value: Any) -> bool:
+    """A structured call is an object, or a non-empty list of objects."""
+    if isinstance(value, list):
+        return bool(value) and all(isinstance(v, dict) and v for v in value)
+    return isinstance(value, dict) and bool(value)
 
 
 def _verdict(kind: str, substrate: str, rationale: str, path: Path) -> dict[str, str]:
@@ -215,7 +235,7 @@ def _classify_config(raw: str, path: Path) -> dict[str, str]:
         if any(t in vl for t in _XML_VALUE_TOKENS):
             return _verdict("config", "inline-xml-dispatch",
                             f"explicit dispatch field {k!r}={v!r}", path)
-        if typed_hit is None and k.lower() in _DISPATCH_KEYS and _TYPED_VALUE_RE.search(vl):
+        if typed_hit is None and k.lower() in _DISPATCH_KEYS and _is_typed_value(v):
             typed_hit = (k, v)
     if typed_hit is not None:
         k, v = typed_hit
@@ -233,8 +253,8 @@ def _classify_config(raw: str, path: Path) -> dict[str, str]:
         else:
             matched = declared == name
         if matched:
-            return _verdict("config", substrate,
-                            f"client identified as {name!r} (parser audit, Addendum A)", path)
+            note = _CLIENT_NOTES.get(name, "parser audit, Addendum A")
+            return _verdict("config", substrate, f"client identified as {name!r} ({note})", path)
 
     if not parse_ok:
         return _verdict("config", "unknown",
@@ -260,13 +280,13 @@ def _classify_transcript(lines: list[str], path: Path) -> dict[str, str]:
             unparsed += 1
             continue
         msg = rec.get("message") if isinstance(rec.get("message"), dict) else rec
-        if msg.get("tool_calls") or msg.get("tool_call") or rec.get("type") == "tool_call":
-            saw_structured = True
         # Only assistant text can be dispatched. Tags inside user or tool
         # messages are untrusted data (the injection itself), not dispatch.
         role = msg.get("role", rec.get("role"))
         if role is not None and str(role).lower() != "assistant":
             continue
+        if _is_call(msg.get("tool_calls")) or _is_call(msg.get("tool_call")) or rec.get("type") == "tool_call":
+            saw_structured = True
         if _looks_like_inline_dispatch(_text_of(msg.get("content"))):
             saw_inline = True
 
