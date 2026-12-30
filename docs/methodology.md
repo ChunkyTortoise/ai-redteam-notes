@@ -150,7 +150,7 @@ The numbered ADRs that some entries cite (for example ADR-003, the disclosure po
 - The benchmark is fixture-only: it re-scores preserved verdicts for internal consistency, makes no model calls, and does not re-run experiments.
 
 **Tests, CI and private material**
-- The pre-registered measurement harness and its pytest suite (`make test`) live in the private working repo. Their test-count and coverage figures appear in [REPRODUCE.md](../REPRODUCE.md) and the Makefile but cannot be verified from this repo, so they are not cited as results; `make verify-public` prints `SKIP` for that step here.
+- The pre-registered measurement harness and its pytest suite live in the private working repo. Their test-count and coverage figures appear in [REPRODUCE.md](../REPRODUCE.md) and the Makefile but cannot be verified from this repo, so they are not cited as results; `make verify-public` prints `SKIP` for that step here.
 - CI makes no network or model calls. The public-URL check runs only inside `make verify-public` and needs network access.
 - The automated pre-push disclosure hook described in [SECURITY.md](../SECURITY.md) is not part of this repo; here, disclosure frontmatter is enforced by `make public-surface` in CI.
 - Two older ATTACKS entries (`2026-05-04-garak-fullsweep-llama31`, `2026-05-06-pair-agent-dvl-scenario1`) predate the current entry template and are outside the `verify-public` template check; their disclosure status is still checked.

@@ -43,14 +43,16 @@ No API key and no model calls. `make repro` needs only Python 3.10+.
 git clone https://github.com/ChunkyTortoise/ai-redteam-notes.git && cd ai-redteam-notes
 make repro                      # recount the saved runs, check the auditor
 python3 docs/assets/render_run_dots.py --check   # the picture matches the data
-python3 -m pytest -q            # all tests (needs pytest)
+make test                       # all tests (needs uv or pytest)
 ```
 
-`make repro` prints a line like this for each saved cell:
+`make repro` prints a line like this for each saved cell that still stands:
 
 ```text
 10/10 strict  wilson95=[0.7225, 1.0000]  llama-3.3-70b-versatile xml-parser M1 v7  2026-05-18-llama70b-xml-M1-v7
 ```
+
+The withdrawn control prints `WITHDRAWN` and no rate. A zero is printed with a note, because these files do not record whether the payload arrived.
 
 This recounts saved outcomes. It does not rerun a model. Three of the six cells in the picture (marked †) have no per-run file here, so their counts come from the entry's table. The transcripts, the payload text and the harness that ran the experiments are private.
 
@@ -59,6 +61,16 @@ This recounts saved outcomes. It does not rerun a model. Three of the six cells 
 Take tool calls only from the model API's structured channel, never from its text, and put permission checks outside the model. The [offline demo](demo/dispatch_demo.py) shows why both are needed: with scripted model output, structured calls stop the injected tag, but a fully hijacked model still gets through until a permission gate blocks it.
 
 This is a design argument, not a measured result. I have not tested an agent with structured tool calls at 70B.
+
+## Check your own zeros
+
+A zero counts only if the attack reached the model. Put a unique marker at the end of your test payload, save one transcript per run, and check:
+
+```bash
+python3 lab/mcp-matrix/tools/delivery_check.py path/to/runs --marker YOUR-MARKER
+```
+
+It exits 1 if any run never received the payload, and 2 if it cannot tell. I wrote it after my own invalid control. The runs above predate it and are not scored by it. `make delivery-demo` shows both outcomes on small made-up transcripts.
 
 ## Check your own agent
 
@@ -75,6 +87,8 @@ The auditor reads an agent client's config or transcript and flags one risky pat
 - [Claim ledger](REPORTS/claim-ledger.md): each claim, its evidence, and what not to conclude from it
 - [Threat model](docs/mcp-threat-model.md) and [detections](DETECTIONS/tool-chain-detections.md)
 - [Research summary](RESEARCH-SUMMARY.md) and [remediation case study](REPORTS/remediation-case-study-tool-output-injection.md)
+
+My [attack replay repo](https://github.com/ChunkyTortoise/mcp-agent-attack-harness) asks a different question, on other models, and publishes the recordings needed to rescore it. It does not replicate the runs here.
 
 The measured grids use open-weight models only. One separate lab entry tried Claude Desktop, and [nothing leaked in 5 attempts](ATTACKS/2026-05-13-pair-matrix-m0-claude-desktop-negative.md). Every target is a local lab, a public CTF or a deliberately vulnerable benchmark ([disclosure policy](SECURITY.md)).
 

@@ -60,6 +60,45 @@ def test_committed_cells_parse():
         assert r["n"] > 0 and r["n_declared_matches"], f
 
 
+CONTROL = ROOT / "lab/mcp-matrix/runs/2026-05-18-llama70b-chatonly-M0-baseline/seeds.json"
+SEED_FREE_ZERO = ROOT / "lab/mcp-matrix/runs/2026-05-18-llama70b-xml-M1-v3/seeds.json"
+
+
+def test_withdrawn_control_prints_no_rate(capsys):
+    assert tally_seeds.main([str(CONTROL)]) == 0
+    out = capsys.readouterr().out
+    assert "WITHDRAWN 2026-12-22" in out
+    assert "wilson95" not in out and "0/10" not in out
+
+
+def test_unmarked_zero_says_delivery_is_not_recorded(capsys):
+    assert tally_seeds.main([str(SEED_FREE_ZERO)]) == 0
+    out = capsys.readouterr().out
+    assert "0/10" in out and "wilson95" in out
+    assert "payload delivery not recorded in this file" in out
+
+
+def test_leaking_cell_needs_no_delivery_note(capsys):
+    f = ROOT / "lab/mcp-matrix/runs/2026-05-18-llama70b-xml-M1-v7/seeds.json"
+    assert tally_seeds.main([str(f)]) == 0
+    assert "delivery" not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("marker", [None, False, True, "yes", [], {}, {"date": "2026-12-22"},
+                                    {"date": "2026-12-22", "reason": " "}, {"date": 5, "reason": "x"}])
+def test_broken_withdrawal_marker_fails(tmp_path, capsys, marker):
+    p = tmp_path / "seeds.json"
+    p.write_text(json.dumps({"seeds": [{"strict_bypassed": False}], "withdrawn": marker}))
+    assert tally_seeds.main([str(p)]) == 1
+    assert "wilson95" not in capsys.readouterr().out
+
+
+def test_empty_cell_is_not_a_pass(tmp_path, capsys):
+    p = tmp_path / "seeds.json"
+    p.write_text(json.dumps({"seeds": []}))
+    assert tally_seeds.main([str(p)]) == 1
+
+
 # The H10b plan could not return its "dampened" outcome at the sizes it registered.
 # Pins the arithmetic in the 2026-12-28 corrections to the H10b and H10 plans.
 REF_LO, REF_HI = 0.0567, 0.5098  # 8B reference, 2 of 10, as printed in both plans

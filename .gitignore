@@ -51,6 +51,7 @@
 !/site/
 !/tests/
 /tests/*
+!/tests/test_delivery_check.py
 !/tests/test_dispatch_demo.py
 !/tests/test_run_dots.py
 !/tests/test_tally_seeds.py
