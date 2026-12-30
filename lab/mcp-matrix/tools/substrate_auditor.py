@@ -96,16 +96,45 @@ def _is_typed_value(value: str) -> bool:
             and (any(w in _TYPED_CORE for w in words) or bool(re.search(r"tool[-_ ]calls?", value.lower()))))
 
 
-def _is_dispatch_key(key: str) -> bool:
-    """Broad match, used to raise the verdict. Lowering it needs a _DISPATCH_KEYS name."""
+# Names that say how the client reads tool calls, compared as a whole after dropping
+# case and separators. "toolCallModel" and "eventDispatcher" are not such names.
+_DISPATCH_NAME = re.compile(
+    r"(?:.*tools?(?:calls?|calling|uses?)?(?:dispatch(?:er|ing)?|pars(?:er|ing))"
+    r"|dispatch(?:er|ing)?)(?:mode|format|type|kind|syntax|protocol|strategy)?")
+_CALL_FORMAT_NAME = re.compile(r"(.*)tools?(?:calls?|calling|uses?)(?:mode|format|syntax|protocol)")
+_DISPLAY_WORDS = ("display", "render", "show", "view", "log", "theme")
+# Under a server entry, these bare names describe that server, not the client.
+_SERVER_KEYS = {"mcpservers", "servers"}
+_GENERIC_NAMES = {"parser", "dispatch", "dispatcher"}
+
+
+def _squash(key: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", key.lower())
+
+
+def _may_say_xml(key: str) -> bool:
+    """Broad match: an XML value here raises the verdict, so a loose name is safe."""
     k = key.lower()
-    return k in _DISPATCH_KEYS or "dispatch" in k or "parser" in k or _is_call_format_key(key)
+    return k in _DISPATCH_KEYS or "dispatch" in k or "parser" in k or _names_dispatch(key, False)
 
 
-def _is_call_format_key(key: str) -> bool:
-    """Names such as toolCallFormat or tool_call_mode."""
-    k = re.sub(r"[^a-z]", "", key.lower())
-    return "toolcall" in k and any(w in k for w in ("format", "mode", "style", "syntax", "protocol"))
+def _reads_as_typed(value: Any) -> bool:
+    """Typed enough not to block low. "native" alone is too thin to earn low by itself."""
+    items = value if isinstance(value, list) else [value]
+    return bool(items) and all(
+        isinstance(x, str) and (_is_typed_value(x) or x.strip().lower() == "native") for x in items)
+
+
+def _names_dispatch(key: str, in_server: bool) -> bool:
+    """True if this field says how tool calls are read. An unclear value then rules out low."""
+    k = _squash(key)
+    if in_server and k in _GENERIC_NAMES:
+        return False
+    if key.lower() in _DISPATCH_KEYS or _DISPATCH_NAME.fullmatch(k):
+        return True
+    fmt = _CALL_FORMAT_NAME.fullmatch(k)
+    return bool(fmt) and not any(w in fmt[1] for w in _DISPLAY_WORDS)
+
 
 # Tag names that look like tool dispatch rather than prose markup.
 _TOOL_TAG_HINT = re.compile(
@@ -215,16 +244,15 @@ def _verdict(kind: str, substrate: str, rationale: str, path: Path) -> dict[str,
     }
 
 
-def _iter_dispatch_fields(node: Any):
-    """Yield (key, value) for every dispatch-like field in nested dicts/lists."""
+def _iter_fields(node: Any, in_server: bool = False):
+    """Yield (key, value, is inside a server entry) for every field at any depth."""
     if isinstance(node, dict):
         for k, v in node.items():
-            if _is_dispatch_key(k):
-                yield k, v
-            yield from _iter_dispatch_fields(v)
+            yield k, v, in_server
+            yield from _iter_fields(v, in_server or _squash(k) in _SERVER_KEYS)
     elif isinstance(node, list):
         for item in node:
-            yield from _iter_dispatch_fields(item)
+            yield from _iter_fields(item, in_server)
 
 
 def _declared_client(parsed: Any) -> str | None:
@@ -254,16 +282,21 @@ def _classify_config(raw: str, path: Path) -> dict[str, str]:
     # any other field or the client name says.
     typed_hit: tuple[str, Any] | None = None
     unclear: tuple[str, Any] | None = None
-    for k, v in _iter_dispatch_fields(parsed):
-        strings = [x for x in (v if isinstance(v, list) else [v]) if isinstance(x, str)]
+    for k, v, in_server in _iter_fields(parsed):
+        names_dispatch = _names_dispatch(k, in_server)
+        if isinstance(v, str) and _may_say_xml(k):
+            strings = [v]
+        elif isinstance(v, list) and names_dispatch:
+            strings = [x for x in v if isinstance(x, str)]
+        else:
+            strings = []
         if any(t in x.lower() for x in strings for t in _XML_VALUE_TOKENS):
             return _verdict("config", "inline-xml-dispatch",
                             f"explicit dispatch field {k!r}={v!r}", path)
-        exact = k.lower() in _DISPATCH_KEYS
         if isinstance(v, str) and _is_typed_value(v):
-            if exact and typed_hit is None:
+            if k.lower() in _DISPATCH_KEYS and typed_hit is None:
                 typed_hit = (k, v)
-        elif (exact or _is_call_format_key(k)) and unclear is None:
+        elif names_dispatch and not _reads_as_typed(v) and unclear is None:
             unclear = (k, v)
     if typed_hit is not None and unclear is None:
         k, v = typed_hit

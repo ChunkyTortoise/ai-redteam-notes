@@ -317,3 +317,39 @@ def test_unrecognised_markup_beside_a_structured_call_is_not_low(tmp_path, text)
 def test_plain_text_and_links_beside_a_structured_call_stay_low(tmp_path):
     lines = TYPED_LINE + "\n" + json.dumps({"role": "assistant", "content": "3 < 5, see <https://example.com>"})
     assert _risk(tmp_path, "plain.jsonl", lines) == "low"
+
+
+@pytest.mark.parametrize("key", [
+    "tool-dispatch", "dispatchMode", "dispatch_strategy", "toolCallParser", "tool.parser",
+    "toolUseFormat", "legacyToolDispatch", "dispatchmode",
+])
+@pytest.mark.parametrize("base", [{"client": "kilo code"}, {"toolDispatch": "structured"}])
+def test_an_unclear_value_under_any_tool_dispatch_name_is_not_low(tmp_path, base, key):
+    cfg = {**base, "agent": {key: "reads model text"}}
+    assert _risk(tmp_path, "c.json", json.dumps(cfg)) == "unknown"
+
+
+def test_a_dispatch_object_is_not_low(tmp_path):
+    cfg = {"client": "kilo code", "dispatcher": {"mode": "xml"}}
+    assert _risk(tmp_path, "c.json", json.dumps(cfg)) != "low"
+
+
+@pytest.mark.parametrize("extra", [
+    {"mcpServers": {"docs": {"parsers": ["html", "xml"]}}},
+    {"mcpServers": {"docs": {"supportedParsers": ["json", "xml"]}}},
+    {"mcpServers": {"docs": {"parser": ["html", "xml"]}}},
+    {"mcpServers": {"docs": {"parser": "html"}}},
+    {"toolCallDisplayMode": "inline"},
+    {"displayToolCallMode": "inline"},
+    {"toolCallStyle": "inline"},
+    {"toolCallModel": "tagger-7b"},
+    {"toolCallModel": "gpt-5"},
+    {"toolCallMode": "native"},
+    {"toolParser": ["structured", "native"]},
+    {"logParser": "text"},
+    {"eventDispatcher": "redux"},
+    {"workflow_dispatch": {"inputs": ["tag"]}},
+])
+@pytest.mark.parametrize("base", [{"client": "kilo code"}, {"toolDispatch": "structured"}])
+def test_unrelated_settings_leave_a_typed_config_low(tmp_path, base, extra):
+    assert _risk(tmp_path, "c.json", json.dumps({**base, **extra})) == "low"

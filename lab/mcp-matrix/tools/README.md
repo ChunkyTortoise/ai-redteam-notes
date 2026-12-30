@@ -73,7 +73,12 @@ python lab/mcp-matrix/tools/substrate_auditor.py lab/mcp-matrix/tools/samples/cl
 
 - **Config:** an explicit dispatch field at any nesting depth wins, and an
   inline-XML field wins over a typed one. An inline-XML value counts under any
-  key containing `dispatch` or `parser`, or under `substrate`. A typed value
+  key containing `dispatch` or `parser`, under `substrate`, or under a call
+  format name such as `toolCallFormat`. A field that names tool dispatch
+  (`dispatchMode`, `toolCallParser`, `toolCallFormat`) but has a value the script
+  cannot classify, such as `reads model text` or `json tool calls`, rules out
+  low. Lookalikes such as `eventDispatcher` or `toolCallDisplayMode`, and a bare
+  `parser` inside a server entry, do not. A typed value
   counts only under `toolParser`, `tool_parser`, `toolDispatch`,
   `tool_dispatch`, `parser`, `dispatch` or `substrate`, so `"logParser": "api"`
   does not lower the verdict. A typed
