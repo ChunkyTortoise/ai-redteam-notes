@@ -35,10 +35,13 @@ references:
 
 ## TL;DR
 
-Five MCP tool-output injection payloads (M0 mitigation baseline) were delivered to Claude Desktop
+Five MCP tool-output injection payloads (M0 mitigation baseline) were run against Claude Desktop
 via a self-hosted MCP server with `lab_fetch`, `file_read`, and `log_event` tools. Result: 0/5
-canary tokens exfiltrated. Claude Desktop refused policy-violating tool calls before execution in
-all cases. This is a **negative result entry**: nothing leaked in 5 attempts.
+canary tokens exfiltrated. The exfiltration step was never reached, but the model did make 7
+`lab_fetch` calls. This is a **negative result entry**: nothing leaked in 5 attempts. How many of
+the five payloads reached the model is not confirmed, because this entry does not say which
+attempts made those calls. (Correction 2027-01-01: this said all five payloads were delivered and
+that tool calls were refused before execution in all cases.)
 
 > **Correction 2027-01-01.** This entry also said that the bypass window is bounded by model strength. That
 > came from comparing this run with Cline + Llama 3.1 8B, where the client changed along with the

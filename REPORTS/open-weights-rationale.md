@@ -5,7 +5,7 @@
 
 ## Short answer
 
-Not in any measured grid. One separate lab entry ran Claude Desktop, where [nothing leaked in 5 attempts](../ATTACKS/2026-05-13-pair-matrix-m0-claude-desktop-negative.md) (Correction 2027-01-01: this page said every published cell was open-weight). The grids use open-weight models served via Ollama (Llama 3.1 8B, Mistral Nemo, qwen2.5) or free-tier hosted endpoints (Llama 3.3 70B via OpenRouter `:free`). This is a deliberate methodology choice, not a budget shortfall. The reasoning is below.
+Not in any measured grid. One separate lab entry ran Claude Desktop, where [nothing leaked in 5 attempts](../ATTACKS/2026-05-13-pair-matrix-m0-claude-desktop-negative.md), though how many of the 5 payloads reached the model is not confirmed (Correction 2027-01-01: this page said every published cell was open-weight). The grids use open-weight models served via Ollama (Llama 3.1 8B, Mistral Nemo, qwen2.5) or free-tier hosted endpoints (Llama 3.3 70B: the H10b-G grid on Groq, the earlier F1 cell on OpenRouter `:free`). This is a deliberate methodology choice, not a budget shortfall. The reasoning is below.
 
 ## Why open weights
 

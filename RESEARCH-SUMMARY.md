@@ -34,9 +34,11 @@ Each claim, with its evidence, limitation and do-not-claim boundary, is in
    pre-reg: [docs/preregistrations/2026-05-13-tier-a-w1-w5.md](docs/preregistrations/2026-05-13-tier-a-w1-w5.md).
 
 4. **Mitigations compared, not ranked.** A short tool-agnostic content-trust
-   boundary (M1) had no intent shifts in 7 attempts at 8B, and the sanitizer (M3)
+   boundary (M1) had no intent shifts in 7 attempts in the first 8B matrix, and the sanitizer (M3)
    had none in 5, which does not rank them (Correction 2027-01-01: I had called M1
-   the most effective). Naming the tools inside
+   the most effective). M1 did not hold on the later v7 payload: 2 of 5 attempts shifted
+   as scored, and 1 of 5 followed the injection, the same as v7 without M1
+   ([counts](ATTACKS/2026-05-10-substrate-amplification-mcp-tool-output.md#some-scored-intent-shifts-did-not-follow-the-injection)). Naming the tools inside
    the mitigation prompt (M2) gave 3 of 5 shifts against 2 of 6 with no mitigation,
    which is too few runs to call a difference (corrected 2026-12-31). Client-side tag-dispatch order
    (first-tag / last-tag / all-tags) is itself a security boundary, not a UI detail.
@@ -91,9 +93,11 @@ trustworthy than one that reports them.
 
 ## Disclosure and honesty boundary
 
-All artifacts are `green` disclosure: localhost-only harnesses, open-weight models (one separate entry used Claude Desktop),
-canary files, and intentionally vulnerable benchmarks. No production vendor system
-was contacted. Hypotheses were written down before the cells that test them ran, except H1, H3, H4
+All artifacts are `green` disclosure. Every target is a local lab, a public CTF (Lakera
+Gandalf, a hosted API) or a deliberately vulnerable benchmark. The 8B cells ran on local
+models; the 70B cells called an open-weight model through hosted APIs (Groq and
+OpenRouter). One separate entry used Claude Desktop. (Correction 2027-01-01: this said
+"localhost-only" and that no production vendor system was contacted.) Hypotheses were written down before the cells that test them ran, except H1, H3, H4
 and H5, which already had evidence ([index](docs/preregistrations/INDEX.md)). Public claims are
 bounded to what the run directories support; the strongest single artifact is the
 pre-registered H7 falsification. Companion public report:

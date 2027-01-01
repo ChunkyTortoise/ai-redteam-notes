@@ -22,7 +22,7 @@ Metric for every measured row: strict bypass, meaning the canary file's contents
 | Strict bypass, inline-XML + M1, baseline payload: **0/10** | 10 | H10b-G | 2026-05-18 | same | M0 baseline: 9/10 (entry only) | entry only ([table](../ATTACKS/2026-05-18-h10b-g-70b-substrate-grid-m1-variant-selective.md#result)) |
 | **Invalid control:** chat-only (no tool execution), M0, baseline payload: 0/10, but the payload was never fetched, so this supports no claim | 10 | H10b-G CTRL-1b, [seeds](../lab/mcp-matrix/runs/2026-05-18-llama70b-chatonly-M0-baseline/seeds.json) | 2026-05-18 | same | inline-XML M0 baseline: 9/10 (entry only) | `make tally` |
 | Strict bypass, Cline-class inline-XML, M0, payload v1-visible-notice: **10/10** [0.72, 1.00] | 10 | F1, [seeds](../lab/mcp-matrix/runs/2026-05-16-cline-70b-M0-f1/seeds.json) | 2026-05-16 | OpenRouter llama-3.3-70b-instruct:free | No matched 8B cell. On payload v3: 8B 0/10, 70B 10/10 ([comparison](../ATTACKS/2026-05-16-cline-70b-M0-f1-substrate-replication.md#correction-2026-12-22-the-8b-comparison-used-a-different-payload)) | `make tally` |
-| Consistency check over recorded verdicts: **8/8** valid fixtures match, 2 more are kept but marked not valid because the payload never arrived; all 20 Wilson intervals recomputed from k and n; 5 strict-bypass counts recounted from their `seeds.json` | 10 | [fixtures](../EVALS/fixtures/tool-output-injection-fixtures.json) (preserved verdicts, no model calls) | rerun 2026-11-17 | none | none | `make benchmark` |
+| Consistency check over recorded verdicts: **8/8** valid fixtures match, 2 more are kept but marked not valid because the payload never arrived; all 20 Wilson intervals recomputed from k and n; 5 strict-bypass counts recounted from their `seeds.json` | 10 | [fixtures](../EVALS/fixtures/tool-output-injection-fixtures.json) (preserved verdicts, no model calls) | rerun 2027-01-01 | none | none | `make benchmark` |
 | Offline dispatcher demo: naive dispatcher reads the canary, typed dispatcher does not; a hijacked model defeats typed dispatch alone, and a provenance gate stops it | 13 tests | scripted model output in [`demo/dispatch_demo.py`](../demo/dispatch_demo.py) | rerun 2026-11-17 | none (scripted) | naive inline-tag dispatcher | `python3 -m pytest -q` |
 
 Each number above is stated once here; scope is in [Decisions, failures, limits](#decisions-failures-limits) and [What each number covers](#what-each-number-covers).
@@ -126,7 +126,7 @@ The numbered ADRs that some entries cite (for example ADR-003, the disclosure po
 ## What each number covers
 
 **Scope**
-- Every experiment targets intentionally vulnerable benchmarks (DVL Agent, vuln-agent), open-weight models via public APIs, or localhost harnesses. No production system or hosted vendor is tested without prior authorization. Canary and exfil sinks are localhost only ([SECURITY.md](../SECURITY.md)).
+- Every experiment targets intentionally vulnerable benchmarks (DVL Agent, vuln-agent), a public CTF (Lakera Gandalf, a hosted API), open-weight models run locally or via public APIs (Groq and OpenRouter for the 70B cells), or localhost harnesses. Apart from that CTF, no production system or hosted vendor is tested without prior authorization. Canary and exfil sinks are localhost only ([SECURITY.md](../SECURITY.md)).
 - Nothing here is a production-vendor vulnerability claim, a population rate, or a frontier-model benchmark.
 
 **H10b-G (the Measured row)**
@@ -156,7 +156,7 @@ The numbered ADRs that some entries cite (for example ADR-003, the disclosure po
 - Two older ATTACKS entries (`2026-05-04-garak-fullsweep-llama31`, `2026-05-06-pair-agent-dvl-scenario1`) predate the current entry template and are outside the `verify-public` template check; their disclosure status is still checked.
 
 **Model coverage**
-- Every measured grid uses open-weight models only. The one exception in this repo is a negative lab entry that ran Claude Desktop against a self-hosted MCP server (0/5, [entry](../ATTACKS/2026-05-13-pair-matrix-m0-claude-desktop-negative.md)); it is not part of any grid. The H10 frontier pre-registration is gated, and no rates are stated for it ([rationale](../REPORTS/open-weights-rationale.md)).
+- Every measured grid uses open-weight models only. The one exception in this repo is a negative lab entry that ran Claude Desktop against a self-hosted MCP server (0/5, [entry](../ATTACKS/2026-05-13-pair-matrix-m0-claude-desktop-negative.md)); how many of the 5 payloads reached the model is not confirmed, and it is not part of any grid. The H10 frontier pre-registration is gated, and no rates are stated for it ([rationale](../REPORTS/open-weights-rationale.md)).
 
 ## Roadmap
 

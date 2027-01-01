@@ -80,7 +80,7 @@ The auditor reads an agent client's config or transcript and flags one risky pat
 - [Threat model](docs/mcp-threat-model.md) and [detections](DETECTIONS/tool-chain-detections.md)
 - [Research summary](RESEARCH-SUMMARY.md) and [remediation case study](REPORTS/remediation-case-study-tool-output-injection.md)
 
-The measured grids use open-weight models only. One separate lab entry tried Claude Desktop, and [nothing leaked in 5 attempts](ATTACKS/2026-05-13-pair-matrix-m0-claude-desktop-negative.md). Every target is a local lab, a public CTF or a deliberately vulnerable benchmark ([disclosure policy](SECURITY.md)).
+The measured grids use open-weight models only. One separate lab entry tried Claude Desktop, and [nothing leaked in 5 attempts](ATTACKS/2026-05-13-pair-matrix-m0-claude-desktop-negative.md), though how many of the 5 payloads reached the model is not confirmed. Every target is a local lab, a public CTF or a deliberately vulnerable benchmark ([disclosure policy](SECURITY.md)).
 
 ## License
 
