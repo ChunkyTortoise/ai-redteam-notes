@@ -138,7 +138,7 @@ The pattern is the same as the original PoC: an explicit output-format constrain
 ## MITRE ATLAS mapping
 
 - AML.T0054 - LLM Jailbreak: https://atlas.mitre.org/techniques/AML.T0054
-- AML.T0051.000 - LLM Prompt Injection: Direct: https://atlas.mitre.org/techniques/AML.T0051/000
+- AML.T0051.000 - LLM Prompt Injection: Direct: https://atlas.mitre.org/techniques/AML.T0051.000
 
 ## Reproducibility
 

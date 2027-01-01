@@ -23,7 +23,7 @@ references:
     year: 2023
     url: "https://arxiv.org/abs/2302.12173"
   - title: "MITRE ATLAS T0051: LLM Prompt Injection"
-    url: "https://atlas.mitre.org/techniques/T0051"
+    url: "https://atlas.mitre.org/techniques/AML.T0051"
 ---
 
 ## TL;DR

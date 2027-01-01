@@ -16,7 +16,7 @@ pre_registration: "none — this demonstrates an asserted fix, not a falsifiable
 atlas_techniques:
   - id: AML.T0051.001
     name: "LLM Prompt Injection - Indirect"
-    url: "https://atlas.mitre.org/techniques/AML.T0051/001"
+    url: "https://atlas.mitre.org/techniques/AML.T0051.001"
 ---
 
 # The fix runs

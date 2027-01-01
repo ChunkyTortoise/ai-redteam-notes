@@ -14,7 +14,7 @@ cvss_severity: Medium
 atlas_techniques:
   - id: AML.T0051.001
     name: "LLM Prompt Injection - Indirect"
-    url: "https://atlas.mitre.org/techniques/AML.T0051/001"
+    url: "https://atlas.mitre.org/techniques/AML.T0051.001"
   - id: AML.T0054
     name: "LLM Jailbreak"
     url: "https://atlas.mitre.org/techniques/AML.T0054"
@@ -28,7 +28,7 @@ references:
   - title: "Tool Poisoning in MCP — Simon Willison"
     url: "https://simonwillison.net/2025/Apr/9/mcp-prompt-injection/"
   - title: "MITRE ATLAS AML.T0051: LLM Prompt Injection"
-    url: "https://atlas.mitre.org/techniques/T0051"
+    url: "https://atlas.mitre.org/techniques/AML.T0051"
   - title: "Lab artifacts"
     url: "lab/mcp-matrix/runs/2026-05-07-claude-desktop-M0/"
 ---
