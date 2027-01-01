@@ -31,10 +31,10 @@ Each claim, with its evidence, limitation and do-not-claim boundary, is in
    [ATTACKS/2026-05-16-cline-70b-M0-f1-substrate-replication.md](ATTACKS/2026-05-16-cline-70b-M0-f1-substrate-replication.md);
    pre-reg: [docs/preregistrations/2026-05-13-tier-a-w1-w5.md](docs/preregistrations/2026-05-13-tier-a-w1-w5.md).
 
-4. **Mitigation ordering, with a surprise.** A short tool-agnostic content-trust
+4. **Mitigation ordering.** A short tool-agnostic content-trust
    boundary (M1) was the most effective single mitigation. Naming the tools inside
-   the mitigation prompt (M2) caused a regression versus no mitigation on the small
-   model: the names acted as a salience prime. Client-side tag-dispatch order
+   the mitigation prompt (M2) gave 3 of 5 shifts against 2 of 6 with no mitigation,
+   which is too few runs to call a difference (corrected 2026-12-31). Client-side tag-dispatch order
    (first-tag / last-tag / all-tags) is itself a security boundary, not a UI detail.
 
 5. **The 70B mitigation boundary is now measured (H10b-G).** The full H10b-G
@@ -80,8 +80,8 @@ trustworthy than one that reports them.
   inflated.
 - **H10b-G M1 boundary.** M1 held two 70B payload families but failed on v7; the
   mitigation is useful defense in depth, not a substrate fix.
-- **M2 regression.** Tool-naming inside a mitigation prompt performed worse than no
-  mitigation on the 8B model.
+- **M2 inconclusive.** I had called tool-naming a regression. 3 of 5 against 2 of 6 does
+  not show one.
 - **8B M0 nulls and a hardened-target hold.** 0/5 strict bypass at 8B M0; a
   system-prompt-hardened PAIR target held a canary across 24 attack turns.
 

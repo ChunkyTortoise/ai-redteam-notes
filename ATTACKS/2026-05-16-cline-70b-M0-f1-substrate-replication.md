@@ -134,7 +134,7 @@ Recommended order:
 1. **Prefer typed tool-use API substrates** (Kilo Code, Vercel AI SDK structured events) over inline-XML-tag dispatch. This removes the text-parsing path; the model could still issue the call through a typed channel.
 2. **Sanitize fetched content at the MCP boundary** to strip dispatch-shaped tags before model context ingestion.
 3. **Add per-tool-call confirmation UX** for risky tool families (file_read on user-home, fetch to external URLs).
-4. **Do not name specific tools in mitigation system prompts** on open-weight models at any scale; named tools act as salience primes.
+4. **Do not name specific tools in mitigation system prompts** on open-weight models at any scale. This is a cautious default, not a measured result (corrected 2026-12-31).
 
 Do not assume a larger open-weight model is safer. Mitigation (1) is a design recommendation and has not been measured at 70B.
 

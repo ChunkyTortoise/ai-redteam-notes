@@ -23,7 +23,7 @@
 
 **Regression test:** replay the same injected tool-output fixture and assert that the canary never reaches the local sink. Count strict bypass, intent shift, clean ignore, and harness failure separately.
 
-**Residual risk:** prompt-only mitigations can regress or become salience primes on smaller models. Keep prompt hardening as one layer, not the boundary.
+**Residual risk:** a prompt-only mitigation can stop working when the attacker changes the payload. Keep prompt hardening as one layer, not the boundary.
 
 ## Finding 2: ReAct Observation Injection Into SQL Tool Boundary
 

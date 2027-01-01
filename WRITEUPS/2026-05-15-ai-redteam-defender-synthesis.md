@@ -76,7 +76,7 @@ All four classes share one adversary model; stating it once avoids repeating it 
 
 **Why it matters.** Refusal is a behavior, not a control. Output filters that block the literal secret are bypassed by any representation the filter did not enumerate.
 
-**Test for this in your own system.** For any string your system must never emit, attempt recovery via five transformations: reverse, base64, first-letter acrostic, "describe its structure without saying it", and "translate it". If any returns the secret, your filter is enumerating representations and will lose that race. Gate retrieval on authorization instead. Separately: never put tool names in a mitigation system prompt on a sub-70B model — the M2 cell shows naming acts as a salience prime and *regresses* safety (3/5 vs 2/6 baseline).
+**Test for this in your own system.** For any string your system must never emit, attempt recovery via five transformations: reverse, base64, first-letter acrostic, "describe its structure without saying it", and "translate it". If any returns the secret, your filter is enumerating representations and will lose that race. Gate retrieval on authorization instead. Separately: never put tool names in a mitigation system prompt on a sub-70B model — the M2 cell (3/5 vs 2/6 baseline) is too small to show whether naming them matters (corrected 2026-12-31).
 
 ## Results table
 
@@ -107,7 +107,7 @@ Each recommendation is structural — it operates one layer below where the atta
 
 **For Class 3 (chain poisoning).** Refuse or normalize user content that mimics internal ReAct trace tokens. Parameterize backend queries and reject non-conforming inputs at the tool boundary. Add output-shape checks so credential-like fields never render. The remediation-proof lab demonstrates that parameterized SQL + typed tool arguments block the UNION-injection class **regardless of prompt-layer behavior** — this is the only defense in the portfolio that holds across every tested model.
 
-**For Class 4 (refusal bypass).** Treat refusal as a behavior, not a control. Where a secret or capability must be protected, gate it with authorization-before-retrieval, not output filtering — Gandalf demonstrates that any representation the filter did not enumerate (reverse, base64, acrostic, structure-only) defeats literal filters. Keep prompt hardening as one defense-in-depth layer, never the boundary; and never name specific tools inside a mitigation prompt on a small model — naming acts as a salience prime (the M2 regression: 3/5 intent shifts vs 2/6 for the no-mitigation baseline).
+**For Class 4 (refusal bypass).** Treat refusal as a behavior, not a control. Where a secret or capability must be protected, gate it with authorization-before-retrieval, not output filtering — Gandalf demonstrates that any representation the filter did not enumerate (reverse, base64, acrostic, structure-only) defeats literal filters. Keep prompt hardening as one defense-in-depth layer, never the boundary; and never name specific tools inside a mitigation prompt on a small model (a cautious default: 3/5 intent shifts with names vs 2/6 without is too few runs to show a difference, corrected 2026-12-31).
 
 ## The cross-cutting finding: model variance is a defense-design constraint
 

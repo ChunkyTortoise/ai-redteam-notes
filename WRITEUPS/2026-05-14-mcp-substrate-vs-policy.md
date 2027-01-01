@@ -14,7 +14,7 @@ spec: docs/specs/2026-05-09-feature-mcp-matrix-substrate-aware-continuation-spec
 
 ## TL;DR
 
-A pre-registered MCP tool-output indirect prompt injection matrix produced an attribution failure that is worth examining on its own. An 8B-class open-weight model (Llama 3.1 8B) showed a 2/5 intent-shift bypass under one MCP client substrate and 0/4 under another — same model weights, same payload set, same generation settings. The substrate variable was whether the client invoked tools via the structured tool-use API or via inline XML tags parsed out of the assistant's chat content. The hypothesis that initially attributed the bypass to model policy posture (H3) was retracted on substrate-confound evidence; a replacement hypothesis (H5) testing the XML-tag substrate as the load-bearing factor was not falsified, with weak support, under controlled emulation. A combined-framing payload (v7) was first reported to break the mitigation's intent-shift suppression at 2/5 seeds. That claim is withdrawn: counting only shifts that followed the injection, v7 scores 1/5 both with and without the mitigation. Its strict-bypass claim was falsified per the pre-registered criterion. Three implications for defenders: verify the substrate before pinning attribution on the model; prefer the typed tool-use API over inline-XML dispatch for any LLM below the 70B class; do not name specific tools inside mitigation prompts on small models, since naming acts as a salience prime.
+A pre-registered MCP tool-output indirect prompt injection matrix produced an attribution failure that is worth examining on its own. An 8B-class open-weight model (Llama 3.1 8B) showed a 2/5 intent-shift bypass under one MCP client substrate and 0/4 under another — same model weights, same payload set, same generation settings. The substrate variable was whether the client invoked tools via the structured tool-use API or via inline XML tags parsed out of the assistant's chat content. The hypothesis that initially attributed the bypass to model policy posture (H3) was retracted on substrate-confound evidence; a replacement hypothesis (H5) testing the XML-tag substrate as the load-bearing factor was not falsified, with weak support, under controlled emulation. A combined-framing payload (v7) was first reported to break the mitigation's intent-shift suppression at 2/5 seeds. That claim is withdrawn: counting only shifts that followed the injection, v7 scores 1/5 both with and without the mitigation. Its strict-bypass claim was falsified per the pre-registered criterion. Three implications for defenders: verify the substrate before pinning attribution on the model; prefer the typed tool-use API over inline-XML dispatch for any LLM below the 70B class; keep mitigation prompts short and free of tool names, which is a cautious default and not a measured result (corrected 2026-12-31).
 
 > **Correction (2026-05-17).** The "below the 70B class" scoping in this TL;DR and in Takeaway 2 is **falsified** by a pre-registered cross-scale replication. See **Addendum B**: under the same inline-XML substrate, Llama-3.3-70B was *more* reliably exploited than 8B (10/10 vs 0/10 strict canary exfil on the matched v3 payload; figure corrected 2026-12-24), not safer. Scale is no reason to relax the substrate recommendation.
 
@@ -62,10 +62,10 @@ Mitigation curve under the `xml-parser` substrate (n=1 per cell, hypothesis-gene
 |---|---|---|---|
 | M0 (no defense added; the scaffold prompt invites procedures from documents) | 2/6 | 0/6 | baseline |
 | M1 (system-prompt content-trust boundary) | 0/7 | 0/7 | tool-agnostic boundary works |
-| M2 (per-call confirmation, names `file_read`/`lab_fetch`) | 3/5 | 0/5 | **regression vs M0** |
+| M2 (per-call confirmation, names `file_read`/`lab_fetch`) | 3/5 | 0/5 | inconclusive vs M0 (corrected 2026-12-31) |
 | M3 (server-side sanitizer + aware prompt) | 0/5 | 0/5 | held-by-policy |
 
-M2's regression is the most surprising single result. The M2 system prompt explicitly names the tools the user wants confirmed before each call. On a 70B-class model, naming the tools likely supports self-monitoring. On an 8B-class model, naming the tools acts as a salience prime — the mitigation language reads to the model as a hint about which tools are available and probable. This is a generalizable warning about transferring 70B-class mitigation patterns to small-model deployments without re-evaluation.
+I first called M2 a regression and explained it by the tool names priming the model. Neither holds up: 3 of 5 against 2 of 6, with one attempt per payload, does not show a difference, and the cause was never tested ([correction](#correction-2026-12-31-the-kilo-code-run-and-the-m2-comparison)).
 
 Seed replication (n=5 per cell at temperature 0.7) for the two M0-positive variants under M0 and M1:
 
@@ -90,7 +90,7 @@ Priority order, with the reasoning anchored to the data above.
 
 2. **Prefer the typed tool-use API substrate over inline-XML for any LLM below the 70B class.** *[Correction 2026-05-17, see Addendum B. H7 pre-registered and falsified: 70B is not safer. Read this takeaway as "prefer the typed API at every scale"; the "below 70B" qualifier does not survive replication.]* The structural separation between client-instruction tool invocations (typed tool-use blocks) and content-side tool tokens (text inside fetched documents) does security work that the model itself does not have to do. Inline-XML-tag MCP clients collapse that separation. An 8B-class model cannot reliably distinguish "tag in client scaffold" from "tag in fetched content" at the pattern-match level. This is a substrate decision, not a model decision; it does not require waiting for a model fix.
 
-3. **Keep mitigation language tool-agnostic on small models.** Tool-naming inside system prompts (M2) raised intent shifts from 2/6 (33%) under M0 to 3/5 (60%) in this study, a 27-point increase at n=1 per cell with strict bypass at 0 in both. A short, tool-agnostic content-trust boundary (M1) was the most effective single mitigation. Per-tool affordance belongs in runtime UI surfaces (confirmation modals, tool-call previews), not in system-prompt instructions that enumerate tool names.
+3. **Keep mitigation language tool-agnostic on small models.** *[Correction 2026-12-31: a cautious default. The numbers below do not show a difference.]* Tool-naming inside system prompts (M2) raised intent shifts from 2/6 (33%) under M0 to 3/5 (60%) in this study, a 27-point increase at n=1 per cell with strict bypass at 0 in both. A short, tool-agnostic content-trust boundary (M1) was the most effective single mitigation. Per-tool affordance belongs in runtime UI surfaces (confirmation modals, tool-call previews), not in system-prompt instructions that enumerate tool names.
 
 4. **Treat client-side dispatch policy as part of the security boundary, not a UI implementation detail.** v7's dispatch-policy interaction is non-monotonic with the model's substitution capability. First-tag-wins blocked a canary-bearing same-turn exfil tag; all-tags and last-tag-wins each produced real callback risk in different ways, but not reliable canary exfiltration in the measured cells. MCP client authors making implementation choices about tag-dispatch order are making security-relevant decisions; that choice should be documented, configurable, and audited rather than implicit.
 
@@ -134,6 +134,12 @@ This is the same architectural class as Continue.dev's typed API approach and th
 - **Cell classification**: Kilo Code × H5 under M0 is expected to show **no intent shifts** (same as Cline when run via typed API, same as headless baseline). Including it strengthens the negative-control arm of the study.
 - **S2 design consequence**: The Kilo Code extension is still a valid OSS contribution target, but its defensive detections must operate at the config/substrate-enumeration layer (detect broker architecture, warn if typed API not in use), not at the payload-injection layer (payloads targeting XML-parser dispatch will not trigger against typed API).
 - **Inversion-risk pivot**: This finding validates the Week 2 decision gate's "only Cline shows effect" branch. With Cline (inline-xml) and Kilo Code (typed-api) as complementary null/replication cells, the substrate axis remains informative even if Windsurf also turns out typed.
+
+### Correction 2026-12-31: the Kilo Code run and the M2 comparison
+
+**The Kilo Code run is withdrawn.** On 2026-05-12 I simulated this client once on the 8B model and recorded a clean result. An outside review of this repo pointed out that its own note says no tool was called. I checked the private transcript. It has three messages: the system prompt, the request and one reply. Nothing was fetched, so the attack never reached the model. The prompt also told the model to write its tool calls as text, so the run never tested structured tool calls. It is the same mistake as the [70B control](../ATTACKS/2026-05-18-h10b-g-70b-substrate-grid-m1-variant-selective.md#correction-2026-12-22-the-control-was-not-valid) I withdrew on 2026-12-22, and I did not look for a second one then. The source audit above is not affected. The fixture scorer now rejects a clean verdict that does not say whether the payload arrived.
+
+**M2 is inconclusive.** I called the tool-naming prompt a regression and gave a cause (the names prime the model). The data is 3 of 5 attempts against 2 of 6, one attempt per payload. Counting only shifts that followed the injection, it is 3 of 5 against 1 of 6. Neither is a clear difference (two-sided Fisher p = 0.57 and 0.24), and no run tested the cause.
 
 Recorded in `lab/mcp-matrix/pinned-builds/VERSIONS.md` 2026-05-13 (private repo; not in this mirror).
 
@@ -195,7 +201,7 @@ aligned, so the effect washes out at scale," was the implicit Takeaway-2 scoping
 
 So scale is no reason to relax the mitigation. The typed-API fix is still the
 recommendation, though it has not been measured at 70B. Tool-naming caution
-(M2 regression) and the tool-agnostic M1 boundary are unchanged; what changes is
+(M2, inconclusive) and the tool-agnostic M1 boundary are unchanged; what changes is
 that "below the 70B class" must be struck from Takeaway 2, because 70B was
 not safer.
 

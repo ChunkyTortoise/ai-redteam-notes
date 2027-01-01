@@ -36,7 +36,7 @@ RECOMMENDATION = (
     "tool-agnostic content-trust boundary (start from the planned M1 text in "
     "docs/preregistrations/2026-mcp-matrix.md, section 1, and replace the lab "
     "tool it names with any tool output) and do not enumerate tool names in the "
-    "system prompt (the M2 tool-naming variant regressed versus no mitigation)."
+    "system prompt (a cautious default; the M2 tool-naming test was inconclusive)."
 )
 
 _SAFE_RECOMMENDATION = (

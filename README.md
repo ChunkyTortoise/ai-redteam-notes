@@ -24,6 +24,8 @@ My control scored 0 of 10, and in May I reported it as a pass. On 2026-12-22 I w
 
 I withdrew the claim that rested on it: that the way this client reads tool calls causes the leak at 70B. The 60 runs above still stand, because the payload was fetched in every one. I had no check that asked whether the payload arrived. The replacement test is drafted with one and has not run. [Correction](ATTACKS/2026-05-18-h10b-g-70b-substrate-grid-m1-variant-selective.md#correction-2026-12-22-the-control-was-not-valid).
 
+On 2026-12-31 an outside review found the same mistake in an older run with the 8B model, which I had missed. I withdrew that one too, and the fixture check now refuses a clean result that does not say whether the payload arrived. [Second correction](WRITEUPS/2026-05-14-mcp-substrate-vs-policy.md#correction-2026-12-31-the-kilo-code-run-and-the-m2-comparison).
+
 ## What I predicted, what happened
 
 | Prediction | What happened | Evidence |
