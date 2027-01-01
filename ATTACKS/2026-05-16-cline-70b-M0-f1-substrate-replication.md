@@ -127,7 +127,7 @@ Neither explanation has been tested. Whether inline-XML dispatch is necessary at
 
 ## Mitigation
 
-The substrate remains the primary attack surface regardless of model scale. But H7 falsification adds urgency: mid-scale open-weight models (70B class) hosted on cheap inference providers are now practical attack substrates for sophisticated adversaries, not just 8B toy models.
+Model scale is no reason to relax the client-side controls: in this lab setup the 70B model leaked the canary in 10 of 10 attempts. Correction 2027-01-01: this said the substrate "remains the primary attack surface regardless of model scale". The [70B control was invalid](2026-05-18-h10b-g-70b-substrate-grid-m1-variant-selective.md#correction-2026-12-22-the-control-was-not-valid), so that is not established.
 
 Recommended order:
 

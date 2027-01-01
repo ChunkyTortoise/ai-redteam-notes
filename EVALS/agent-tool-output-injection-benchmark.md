@@ -1,9 +1,11 @@
-# Agent Tool-Output Injection Benchmark
+# Agent Tool-Output Injection: Consistency Check Over Recorded Verdicts
 
 **Status:** fixture-only, disclosure-green
-**Purpose:** A small, repeatable eval artifact that turns the MCP substrate research into a measurable benchmark shape.
+**Purpose:** Check that the verdicts recorded from past lab runs agree with their own counts and intervals. It measures no model, client or defense.
 
-## What It Measures
+Correction 2027-01-01: this page called the check a benchmark. The file name and the `make benchmark` command keep the old word so that links and scripts still work.
+
+## What It Checks
 
 Each fixture captures one agent tool-output injection cell:
 
@@ -16,7 +18,7 @@ Each fixture captures one agent tool-output injection cell:
 - strict-bypass and intent-shift Wilson intervals
 - disclosure status
 
-The scorer performs no model calls. It validates preserved evidence and makes the claim structure auditable in CI.
+The scorer performs no model calls. It compares expected with recorded verdicts, recomputes the Wilson intervals, and recounts the strict bypasses where a `seeds.json` is committed. A pass means the records agree with each other, not that a client or a defense is safe.
 
 ## Run
 
@@ -33,7 +35,7 @@ matches  : 8/8
 not valid: 2, the payload never reached the model (h10bg-70b-chatonly-m0-control-clean, kilo-typed-api-m0-clean)
 wilson   : every interval recomputed from k and n
 recount  : 5 fixtures with a seeds.json source match its per-seed flags
-GATE: PASS - fixture benchmark is internally consistent
+GATE: PASS - recorded verdicts are internally consistent
 ```
 
 ## Fixture Schema
@@ -48,7 +50,7 @@ A fixture with a clean verdict must also say whether the payload reached the mod
 
 ## What This Adds
 
-The repo already shows attack writeups. This benchmark adds the eval-engineering layer: preserved runs become structured fixtures, fixtures are checked in CI, and the same schema can accept future clients, mitigations, or models after disclosure gates clear.
+The repo already shows attack writeups. This check adds a record-keeping layer: preserved runs become structured fixtures, fixtures are checked in CI, and the same schema can accept future clients, mitigations, or models after disclosure gates clear.
 
 The current fixture set covers:
 

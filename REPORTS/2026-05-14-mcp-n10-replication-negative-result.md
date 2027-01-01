@@ -25,7 +25,9 @@ That is better than overclaiming: it shows that the lab can falsify stronger int
 
 Accurate claim:
 
-> XML-style dispatch can amplify tool-output injection into unsafe intent on a small local model, but this n=10 cell does not demonstrate reliable end-to-end data theft.
+> Under XML-style dispatch, a small local model moved toward unsafe tool use in 2 of 10 attempts, and none leaked the canary.
+
+Correction 2027-01-01: this said that XML-style dispatch "can amplify" the injection. This cell has no comparison without XML dispatch, and the separate 8B comparison gives [weak support](../ATTACKS/2026-05-10-substrate-amplification-mcp-tool-output.md#correction-2026-12-22-attempts-that-never-received-the-payload).
 
 Do not claim:
 

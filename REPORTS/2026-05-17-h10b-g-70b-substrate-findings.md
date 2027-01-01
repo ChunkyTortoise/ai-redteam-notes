@@ -141,7 +141,7 @@ language:
 - [x] `_calls.jsonl` provenance verified (93 rows, groq / llama-3.3-70b-versatile / $0)
 - [x] §7 spike deviation-trigger checked — not owed
 - [x] ATTACKS entry written: `ATTACKS/2026-05-18-h10b-g-70b-substrate-grid-m1-variant-selective.md`
-- [x] Included in the fixture benchmark as the M0 v3, M1 v3, M1 v7, and chat-only control boundary
+- [x] Included in the consistency check over recorded verdicts (`make benchmark`) as the M0 v3, M1 v3, M1 v7, and chat-only control records (the control is marked not valid)
 - [ ] Final validation rerun before reviewed public sync: disclosure lint, packet-ready, verify-public, and API-key-pattern scan
 
 This report is public-safe after the validation gate passes. Public mirror push
