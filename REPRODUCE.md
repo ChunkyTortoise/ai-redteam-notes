@@ -40,7 +40,8 @@ Expected key lines:
 
 ```text
 fixtures : 10
-matches  : 10/10
+matches  : 8/8
+not valid: 2, the payload never reached the model (h10bg-70b-chatonly-m0-control-clean, kilo-typed-api-m0-clean)
 GATE: PASS - fixture benchmark is internally consistent
 ```
 
