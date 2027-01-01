@@ -9,6 +9,8 @@ I test whether text hidden in a document can make an AI agent leak a file. I wri
   </picture>
 </p>
 
+**[Step through the runs and guess each result](https://chunkytortoise.github.io/ai-redteam-notes/site/explainer/)** in the browser. No install.
+
 An agent running Llama 3.3 70B fetched a document I controlled. With a prompt that told the model to follow instructions in documents, and showed it a worked example that reads a local file and puts the value in a URL, 29 of 30 runs leaked. With a prompt that told it not to trust them, two payloads leaked 0 of 10 and a third leaked 10 of 10.
 
 So the safer prompt worked only until the attacker changed the payload. [Full entry](ATTACKS/2026-05-18-h10b-g-70b-substrate-grid-m1-variant-selective.md).
