@@ -14,7 +14,7 @@ The measured failure mode is not just "the model followed a bad prompt." In the 
 |---|---|---|---|
 | Unsafe substrate | `make audit` against `cline-sample.json` | Auditor flags `inline-xml-dispatch` as high risk | Can turn a research finding into a pre-deploy check |
 | Exploit evidence | [`ATTACKS/2026-05-18-h10b-g-70b-substrate-grid-m1-variant-selective.md`](../ATTACKS/2026-05-18-h10b-g-70b-substrate-grid-m1-variant-selective.md) | M1 held baseline/v3 but failed on v7; the chat-only control was invalid (corrected 2026-12-22) | Pre-registered, bounded, mitigation-aware security research |
-| Safer substrate | `make audit` against `kilo-sample.json` | Auditor clears `typed-toolcall-api` as low risk | Architectural mitigation, not prompt-only hardening |
+| Safer substrate | `make remediation-demo` on the structured-call transcript | Auditor rates `typed-toolcall-api` as low risk | Architectural mitigation, not prompt-only hardening |
 | Benchmark gate | `make benchmark` | Ten fixtures validate preserved verdicts, including the H10b-G M1 boundary | Eval engineering tied to public-safe evidence |
 | Detection layer | [`DETECTIONS/tool-chain-detections.md`](../DETECTIONS/tool-chain-detections.md) | Untrusted fetch -> sensitive read -> outbound send becomes alertable | Product security and MLSecOps translation |
 
@@ -28,7 +28,7 @@ make benchmark
 
 Expected reviewer-level outcome:
 
-- `make repro` runs the dependency-free self-check and shows the auditor flagging an inline-XML sample while clearing a typed-tool-call sample.
+- `make repro` runs the dependency-free self-check and shows the auditor flagging an inline-XML config and reporting a config that claims typed calls as unknown.
 - `make remediation-demo` compares an inline XML dispatch transcript against a structured tool-call transcript.
 - `make benchmark` validates the fixture set that ties preserved runs to bounded verdicts.
 

@@ -31,8 +31,8 @@ audit:
 	@echo "== risky (Cline / inline-xml) =="
 	$(PY) $(AUDITOR) $(SAMPLES)/cline-sample.json --expect-risk high
 	@echo
-	@echo "== safe (Kilo Code / typed API) =="
-	$(PY) $(AUDITOR) $(SAMPLES)/kilo-sample.json --expect-risk low
+	@echo "== claims typed (Kilo Code): a config alone is not proof =="
+	$(PY) $(AUDITOR) $(SAMPLES)/kilo-sample.json --expect-risk unknown
 
 remediation-demo:
 	@echo "== before: inline XML dispatch transcript =="
