@@ -93,10 +93,11 @@ trustworthy than one that reports them.
 
 ## Disclosure and honesty boundary
 
-All artifacts are `green` disclosure. Every target is a local lab, a public CTF (Lakera
-Gandalf, a hosted API) or a deliberately vulnerable benchmark. The 8B cells ran on local
-models; the 70B cells called an open-weight model through hosted APIs (Groq and
-OpenRouter). One separate entry used Claude Desktop. (Correction 2027-01-01: this said
+All artifacts are `green` disclosure. Every target but one is a local lab, a public CTF
+(Lakera Gandalf, a hosted API) or a deliberately vulnerable benchmark. The exception is one
+entry that used Claude Desktop, which runs on Anthropic's hosted model. The 8B cells ran on
+local models; the 70B cells called an open-weight model through hosted APIs (Groq and
+OpenRouter). (Correction 2027-01-01: this said
 "localhost-only" and that no production vendor system was contacted.) Hypotheses were written down before the cells that test them ran, except H1, H3, H4
 and H5, which already had evidence ([index](docs/preregistrations/INDEX.md)). Public claims are
 bounded to what the run directories support; the strongest single artifact is the
