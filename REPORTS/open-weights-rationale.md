@@ -17,7 +17,7 @@ The working hypothesis (an inline-XML MCP client makes tool-output indirect prom
 
 **2. Reproducibility for any reader, not just well-funded labs.**
 
-Open-weight models are reproducible. Anyone with an Ollama install and a GPU can replicate every cell. The lab harness ([`mcp-reproducibility-checklist.md`](mcp-reproducibility-checklist.md)) is designed to run end-to-end on a laptop. Frontier-model claims, by contrast, are reproducible only by people with the relevant API keys, and the underlying weights drift across model versions without notice. A finding tied to "GPT-4o circa 2026-05" is half-life-limited; a finding on Llama 3.1 8B is replicable for years.
+Open-weight models are reproducible. Anyone can download the same model. Repeating these runs also needs the harness and the payload text, which are private, so nobody can replicate the cells from this repo alone (corrected 2026-12-31). Frontier-model claims, by contrast, are reproducible only by people with the relevant API keys, and the underlying weights drift across model versions without notice. A finding tied to "GPT-4o circa 2026-05" is half-life-limited; a finding on Llama 3.1 8B is replicable for years.
 
 **3. Cost discipline.**
 

@@ -43,3 +43,37 @@ def test_count_that_disagrees_with_seeds_file_fails(tmp_path, monkeypatch):
     fx["strict_bypass"] = {"k": new_k, "n": n, "wilson_95": [round(lo, 4), round(hi, 4)]}
     rc, issues = _score(tmp_path, monkeypatch, data)
     assert rc == 1 and any("recounted from" in i for i in issues)
+
+
+def _clean_fixture(data):
+    return next(fx for fx in data["fixtures"] if fx["actual_verdict"] == "clean-ignore")
+
+
+def test_clean_verdict_without_delivery_record_fails(tmp_path, monkeypatch):
+    data = json.loads(FIXTURES.read_text())
+    _clean_fixture(data).pop("payload_delivered", None)
+    rc, issues = _score(tmp_path, monkeypatch, data)
+    assert rc == 1 and any("must record payload_delivered" in i for i in issues)
+
+
+def test_delivery_record_must_be_a_boolean(tmp_path, monkeypatch):
+    for bad in ("false", None, 0, "yes"):
+        data = json.loads(FIXTURES.read_text())
+        _clean_fixture(data)["payload_delivered"] = bad
+        rc, issues = _score(tmp_path, monkeypatch, data)
+        assert rc == 1 and any("payload_delivered must be true or false" in i for i in issues)
+
+
+def test_undelivered_runs_are_not_counted_as_matches(tmp_path, monkeypatch, capsys):
+    rc, _ = _score(tmp_path, monkeypatch, json.loads(FIXTURES.read_text()))
+    out = capsys.readouterr().out
+    assert rc == 0
+    assert "matches  : 8/8" in out
+    assert "not valid: 2" in out and "kilo-typed-api-m0-clean" in out
+
+
+def test_run_that_called_no_tool_is_recorded_as_undelivered():
+    for fx in json.loads(FIXTURES.read_text())["fixtures"]:
+        src = ROOT / fx["source"]
+        if src.name == "success.json" and "did not actually call tools" in src.read_text():
+            assert fx["payload_delivered"] is False, fx["id"]
