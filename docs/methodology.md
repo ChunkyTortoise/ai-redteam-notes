@@ -126,7 +126,7 @@ The numbered ADRs that some entries cite (for example ADR-003, the disclosure po
 ## What each number covers
 
 **Scope**
-- Every experiment targets intentionally vulnerable benchmarks (DVL Agent, vuln-agent), a public CTF (Lakera Gandalf, a hosted API), open-weight models run locally or via public APIs (Groq and OpenRouter for the 70B cells), or localhost harnesses. Apart from that CTF, no production system or hosted vendor is tested without prior authorization. Canary and exfil sinks are localhost only ([SECURITY.md](../SECURITY.md)).
+- Every experiment targets intentionally vulnerable benchmarks (DVL Agent, vuln-agent), a public CTF (Lakera Gandalf, a hosted API), open-weight models run locally or via public APIs (Groq and OpenRouter for the 70B cells), localhost harnesses, or, in one entry, Claude Desktop. Two of these targets ran on a vendor's hosted system: Gandalf on Lakera's API, and the [Claude Desktop entry](../ATTACKS/2026-05-13-pair-matrix-m0-claude-desktop-negative.md) on Anthropic's hosted model (Claude Sonnet 4.6). Canary and exfil sinks are localhost only ([SECURITY.md](../SECURITY.md)).
 - Nothing here is a production-vendor vulnerability claim, a population rate, or a frontier-model benchmark.
 
 **H10b-G (the Measured row)**
