@@ -33,7 +33,7 @@ The client treated assistant text as an executable tool-dispatch substrate. Inst
 1. Disable inline text/XML tool dispatch for the affected client profile.
 2. Rotate the synthetic canary and preserve trace artifacts.
 3. Add a block rule for untrusted fetch -> sensitive read -> external fetch chains.
-4. Re-run the fixture benchmark and substrate auditor before re-enabling the profile.
+4. Before re-enabling the profile, replay the attack against the fixed client several times. Confirm in the logs that the payload reached the model each time, and that no file read or outbound call followed. Run the substrate auditor on a captured transcript as a second check. (Corrected 2027-01-01: this step said "Re-run the fixture benchmark and substrate auditor". The fixture benchmark, `make benchmark`, only checks recorded verdicts and cannot clear a client.)
 
 ## Long-Term Fix
 

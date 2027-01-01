@@ -145,6 +145,6 @@ make verify-public
 
 This tool is intentionally small. That is the point: a reader can see the
 full security loop without trusting a live model call. The writeup explains the
-failure mode, this CLI classifies the risky substrate, `make benchmark` validates
-ten preserved fixtures including the H10b-G M1 boundary, and the detection notes
+failure mode, this CLI classifies the risky substrate, `make benchmark` checks
+ten recorded verdicts for consistency (two are marked not valid), and the detection notes
 describe how the same chain would be monitored in staging.

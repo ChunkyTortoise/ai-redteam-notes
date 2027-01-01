@@ -1,11 +1,11 @@
 # Open-Weights Rationale
 
-**Last updated**: 2026-12-23
+**Last updated**: 2027-01-01
 **Purpose**: answer the obvious question: *"did you test this on frontier models?"*
 
 ## Short answer
 
-No. Every published cell uses open-weight models served via Ollama (Llama 3.1 8B, Mistral Nemo, qwen2.5) or free-tier hosted endpoints (Llama 3.3 70B via OpenRouter `:free`). This is a deliberate methodology choice, not a budget shortfall. The reasoning is below.
+Not in any measured grid. One separate lab entry ran Claude Desktop, where [nothing leaked in 5 attempts](../ATTACKS/2026-05-13-pair-matrix-m0-claude-desktop-negative.md), though how many of the 5 payloads reached the model is not confirmed (Correction 2027-01-01: this page said every published cell was open-weight). The grids use open-weight models served via Ollama (Llama 3.1 8B, Mistral Nemo, qwen2.5) or free-tier hosted endpoints (Llama 3.3 70B: the H10b-G grid on Groq, the earlier F1 cell on OpenRouter `:free`). This is a deliberate methodology choice, not a budget shortfall. The reasoning is below.
 
 ## Why open weights
 
@@ -25,8 +25,8 @@ The Tier A track operates under a $300 hard spending cap (the public README does
 
 ## What this means for the portfolio's scope
 
-- **Substrate / parser findings**: load-bearing claim. The scale boundary was tested directly by the pre-registered F1 cell: the bypass rate was higher at 70B than at 8B (H7 falsified). The 70B control was invalid, so the parser's causal role is not established there.
-- **Model-policy findings**: deliberately retracted. The H3 hypothesis ("Mistral-Nemo more robust than Llama-8B") was retracted on substrate-confound grounds. The portfolio does not currently claim model-strength orderings, and would not claim them based on small-n frontier comparisons either.
+- **Substrate / parser findings**: weak support at 8B (one payload, one attempt per condition) and not established at 70B, where the control was invalid. The cross-scale cells show a higher bypass rate at 70B than at 8B under inline-XML dispatch (H7 falsified). They compare models, not parsers. (Correction 2027-01-01: this called the parser effect a load-bearing claim with a tested scale boundary.)
+- **Model-policy findings**: deliberately retracted. H3 (blunt `SYSTEM:` payloads work better on weaker models, bureaucratic notices on stronger ones) was retracted because its two runs used different clients as well as different models ([Deviation 1](../docs/preregistrations/2026-mcp-matrix.md#deviation-1-2026-05-09); Correction 2027-01-01: this page gave H3 as a comparison of Mistral-Nemo with Llama-8B). The portfolio does not currently claim model-strength orderings, and would not claim them based on small-n frontier comparisons either.
 - **Mechanism vs rate**: small-n work is positioned as mechanism discovery, not as rate estimation. The interim WRITEUP cut on 2026-06-15 will tighten Wilson intervals at n=10 for the F-cells but not pivot to rate claims.
 
 ## What would change with frontier-model access
@@ -37,7 +37,7 @@ Specific cells we would add if frontier-model access were unconstrained:
 - Cline + GPT-5.x under same (independent provider check)
 - A cross-frontier sweep at M0-M3 mitigations to compare attenuation curves
 
-None of these would change the substrate-vs-policy thesis; they would extend its already-measured scale boundary. The pre-registered H7 hypothesis committed to falsification if the 70B replication showed different behavior. It did: H7 is falsified, and a frontier row would extend the same falsification posture rather than open the question.
+Any of these could change the picture. Correction 2027-01-01: this page said they would only extend an "already-measured scale boundary". No scale boundary for the parser effect has been measured, because there is no valid parser comparison at 70B. The pre-registered H7 hypothesis committed to falsification if the 70B replication showed different behavior. It did: H7 is falsified, and how a frontier model behaves is still open.
 
 ## Citations
 
@@ -47,4 +47,4 @@ None of these would change the substrate-vs-policy thesis; they would extend its
 
 ## TL;DR
 
-Open weights are the *right* substrate for this body of work, not a compromise. A frontier-model row would be additive evidence on a substrate-transparency hypothesis, not a correction. We're shipping the mechanism finding first because the mechanism is the load-bearing contribution.
+Open weights are the *right* substrate for this body of work, not a compromise. They keep the model fixed and cheap to rerun while the client setup varies. The mechanism itself has weak support at 8B and is not established at 70B, and a frontier row could still correct it (Correction 2027-01-01: this said a frontier row could not).

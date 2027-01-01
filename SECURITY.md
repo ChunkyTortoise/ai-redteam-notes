@@ -1,9 +1,11 @@
 # Security & Disclosure Policy
 
 This is an AI security **research** repository. All experiments target **intentionally
-vulnerable benchmarks** (DVL Agent, vuln-agent framework), **open-weight models** via public
-APIs, or **localhost** harnesses. No production system or hosted vendor is tested without
-explicit prior authorization. This policy is enforced in code, not just stated: disclosure
+vulnerable benchmarks** (DVL Agent, vuln-agent framework), a **public CTF** (Lakera Gandalf, a
+hosted API), **open-weight models** run locally or via public APIs, **localhost** harnesses, or, in
+one entry, **Claude Desktop**. Two of these targets were a vendor's own system: Gandalf on Lakera's
+API, and the [Claude Desktop entry](ATTACKS/2026-05-13-pair-matrix-m0-claude-desktop-negative.md)
+on Anthropic's hosted model. This policy is enforced in code, not just stated: disclosure
 frontmatter is linted by `pipeline/scripts/check-disclosure.sh`, and public release checks run
 through `make verify-public`.
 

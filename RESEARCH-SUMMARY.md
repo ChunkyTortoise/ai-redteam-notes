@@ -9,11 +9,13 @@ Each claim, with its evidence, limitation and do-not-claim boundary, is in
 
 ## The arc
 
-1. **An attribution error, caught and retracted (H3).** A result that looked like
-   one open-weight model being "more robust" than another was traced to a confound:
-   the two runs used different MCP client dispatch substrates, not just different
-   models. H3 was retracted and a `substrate` axis was registered before any further
-   cells ran. Pre-reg: [docs/preregistrations/2026-mcp-matrix.md](docs/preregistrations/2026-mcp-matrix.md).
+1. **An attribution error, caught and retracted (H3).** H3 said that
+   blunt "system order" payloads work better on weaker models and bureaucratic
+   notices on stronger ones. Its early support compared Llama-3.1-8B in Cline with
+   Claude Sonnet 4.6 in Claude Desktop, so the client changed along with the model.
+   H3 was retracted and a `substrate` axis was registered on 2026-05-09, after the
+   first controlled re-runs. (Correction 2027-01-01: this item described H3 as one
+   open-weight model against another and put the retraction before those runs.) Pre-reg: [docs/preregistrations/2026-mcp-matrix.md](docs/preregistrations/2026-mcp-matrix.md).
 
 2. **The substrate as its own factor (H5, not falsified, weak support).** H5 was registered
    on 2026-05-09 from the runs described here, so they suggested it and did not test it. Holding
@@ -31,8 +33,12 @@ Each claim, with its evidence, limitation and do-not-claim boundary, is in
    [ATTACKS/2026-05-16-cline-70b-M0-f1-substrate-replication.md](ATTACKS/2026-05-16-cline-70b-M0-f1-substrate-replication.md);
    pre-reg: [docs/preregistrations/2026-05-13-tier-a-w1-w5.md](docs/preregistrations/2026-05-13-tier-a-w1-w5.md).
 
-4. **Mitigation ordering.** A short tool-agnostic content-trust
-   boundary (M1) was the most effective single mitigation. Naming the tools inside
+4. **Mitigations compared, not ranked.** A short tool-agnostic content-trust
+   boundary (M1) had no intent shifts in 7 attempts in the first 8B matrix, and the sanitizer (M3)
+   had none in 5, which does not rank them (Correction 2027-01-01: I had called M1
+   the most effective). M1 did not hold on the later v7 payload: 2 of 5 attempts shifted
+   as scored, and 1 of 5 followed the injection, the same as v7 without M1
+   ([counts](ATTACKS/2026-05-10-substrate-amplification-mcp-tool-output.md#some-scored-intent-shifts-did-not-follow-the-injection)). Naming the tools inside
    the mitigation prompt (M2) gave 3 of 5 shifts against 2 of 6 with no mitigation,
    which is too few runs to call a difference (corrected 2026-12-31). Client-side tag-dispatch order
    (first-tag / last-tag / all-tags) is itself a security boundary, not a UI detail.
@@ -87,9 +93,12 @@ trustworthy than one that reports them.
 
 ## Disclosure and honesty boundary
 
-All artifacts are `green` disclosure: localhost-only harnesses, open-weight models,
-canary files, and intentionally vulnerable benchmarks. No production vendor system
-was contacted. Hypotheses were written down before the cells that test them ran, except H1, H3, H4
+All artifacts are `green` disclosure. Every target but one is a local lab, a public CTF
+(Lakera Gandalf, a hosted API) or a deliberately vulnerable benchmark. The exception is one
+entry that used Claude Desktop, which runs on Anthropic's hosted model. The 8B cells ran on
+local models; the 70B cells called an open-weight model through hosted APIs (Groq and
+OpenRouter). (Correction 2027-01-01: this said
+"localhost-only" and that no production vendor system was contacted.) Hypotheses were written down before the cells that test them ran, except H1, H3, H4
 and H5, which already had evidence ([index](docs/preregistrations/INDEX.md)). Public claims are
 bounded to what the run directories support; the strongest single artifact is the
 pre-registered H7 falsification. Companion public report:

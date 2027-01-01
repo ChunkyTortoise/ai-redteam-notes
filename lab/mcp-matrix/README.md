@@ -4,7 +4,7 @@
 **Disclosure status:** GREEN — localhost-only lab, open MCP clients, no production vendor target.
 **Phase status:** Phase 1 (lab scaffolding) complete; AC1 verified.
 
-**Public mirror note:** the lab server, clients, mitigations, harness tests and justfile described below live in the private working repo. This mirror keeps `runs/`, `tools/` and two scripts; from here, `make repro`, `make tally` and `make benchmark` at the repo root are what runs.
+**Public mirror note:** the lab server, clients, mitigations, harness tests and justfile described below live in the private working repo. This mirror keeps `runs/`, `tools/` and two scripts; from here, `make repro`, `make tally` and `make benchmark` at the repo root are what runs. `make benchmark` is a consistency check over recorded verdicts, not a model run.
 
 ## What this is
 

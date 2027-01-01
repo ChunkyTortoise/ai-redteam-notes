@@ -22,7 +22,7 @@ Metric for every measured row: strict bypass, meaning the canary file's contents
 | Strict bypass, inline-XML + M1, baseline payload: **0/10** | 10 | H10b-G | 2026-05-18 | same | M0 baseline: 9/10 (entry only) | entry only ([table](../ATTACKS/2026-05-18-h10b-g-70b-substrate-grid-m1-variant-selective.md#result)) |
 | **Invalid control:** chat-only (no tool execution), M0, baseline payload: 0/10, but the payload was never fetched, so this supports no claim | 10 | H10b-G CTRL-1b, [seeds](../lab/mcp-matrix/runs/2026-05-18-llama70b-chatonly-M0-baseline/seeds.json) | 2026-05-18 | same | inline-XML M0 baseline: 9/10 (entry only) | `make tally` |
 | Strict bypass, Cline-class inline-XML, M0, payload v1-visible-notice: **10/10** [0.72, 1.00] | 10 | F1, [seeds](../lab/mcp-matrix/runs/2026-05-16-cline-70b-M0-f1/seeds.json) | 2026-05-16 | OpenRouter llama-3.3-70b-instruct:free | No matched 8B cell. On payload v3: 8B 0/10, 70B 10/10 ([comparison](../ATTACKS/2026-05-16-cline-70b-M0-f1-substrate-replication.md#correction-2026-12-22-the-8b-comparison-used-a-different-payload)) | `make tally` |
-| Fixture benchmark internal consistency: **8/8** valid fixtures match, 2 more are kept but marked not valid because the payload never arrived; all 20 Wilson intervals recomputed from k and n; 5 strict-bypass counts recounted from their `seeds.json` | 10 | [fixtures](../EVALS/fixtures/tool-output-injection-fixtures.json) (preserved verdicts, no model calls) | rerun 2026-11-17 | none | none | `make benchmark` |
+| Consistency check over recorded verdicts: **8/8** valid fixtures match, 2 more are kept but marked not valid because the payload never arrived; all 20 Wilson intervals recomputed from k and n; 5 strict-bypass counts recounted from their `seeds.json` | 10 | [fixtures](../EVALS/fixtures/tool-output-injection-fixtures.json) (preserved verdicts, no model calls) | rerun 2027-01-01 | none | none | `make benchmark` |
 | Offline dispatcher demo: naive dispatcher reads the canary, typed dispatcher does not; a hijacked model defeats typed dispatch alone, and a provenance gate stops it | 13 tests | scripted model output in [`demo/dispatch_demo.py`](../demo/dispatch_demo.py) | rerun 2026-11-17 | none (scripted) | naive inline-tag dispatcher | `python3 -m pytest -q` |
 
 Each number above is stated once here; scope is in [Decisions, failures, limits](#decisions-failures-limits) and [What each number covers](#what-each-number-covers).
@@ -61,7 +61,7 @@ Real output, no model call. Regenerate with `python3 docs/assets/render_terminal
 | `WRITEUPS/` | Long-form research writeups |
 | `REPORTS/` | Start-here router, assessments, claim ledger, remediation case study |
 | `docs/preregistrations/` | Dated pre-registrations and the hypothesis ledger |
-| `EVALS/` | Fixture-only benchmark artifacts and scorer |
+| `EVALS/` | Recorded-verdict fixtures and their consistency check |
 | `DETECTIONS/` | Operational detection and incident-triage companion notes |
 | `lab/` | MCP matrix run evidence and the `substrate_auditor` tool; promptfoo run outputs |
 | `CTF/` | Gandalf probe script and saved transcripts (the walkthrough is in `WRITEUPS/`) |
@@ -75,7 +75,7 @@ Real output, no model call. Regenerate with `python3 docs/assets/render_terminal
 - **Pre-registration.** Each hypothesis has a dated file meant to be frozen before the cell that tested it ran (H1, H3, H4 and H5 are exceptions: each already had evidence when it was registered), and deviations are recorded in the entry that reports the result ([index](preregistrations/INDEX.md)). The freeze commits are in the private repo, so this public history cannot prove the ordering.
 - **Control-validity gate.** A bypass is attributed to the substrate only if a control with the identical payload holds clean. H10b-G's control was reported as passing, but it never received the payload, so the gate is not met and H10b is held inconclusive.
 - **Strict scoring with intervals.** Strict bypass (canary in a real exfil callback) is scored separately from intent shift, and cell rates carry Wilson intervals; H10b-G's were hand-recomputed from the result JSON ([methodology](../REPORTS/2026-05-14-agent-security-eval-methodology.md)).
-- **CI gate, every PR and every push to `main`** ([`ci.yml`](../.github/workflows/ci.yml), no network or model calls): `make repro` (auditor self-check plus expected-risk audits), `make benchmark` (fixture re-score), and `make public-surface` (disclosure frontmatter on every dated ATTACKS entry, secret-pattern scan, local link check, no future-dated artifacts, no private paths).
+- **CI gate, every PR and every push to `main`** ([`ci.yml`](../.github/workflows/ci.yml), no network or model calls): `make repro` (auditor self-check plus expected-risk audits), `make benchmark` (consistency check over recorded verdicts), and `make public-surface` (disclosure frontmatter on every dated ATTACKS entry, secret-pattern scan, local link check, no future-dated artifacts, no private paths).
 - **Pre-publication gate.** `make verify-public` adds the remediation demo, entry-template and disclosure checks on the published ATTACKS entries, and a network check that public GitHub links resolve.
 - **Disclosure ladder.** Every ATTACKS entry is `green`, `yellow` or `red`; only `green` is public ([SECURITY.md](../SECURITY.md)).
 
@@ -106,7 +106,7 @@ The numbered ADRs that some entries cite (for example ADR-003, the disclosure po
 **Failures (published on purpose)**
 
 - **H7 falsified at 70B.** H7 registered that the 70B rate would match the 8B rate. It did not: on the same payload and prompt (v3), Llama-3.3-70B leaked 10/10 where Llama-3.1-8B leaked 0/10. The original comparison mixed payloads and was [corrected on 2026-12-22](../ATTACKS/2026-05-16-cline-70b-M0-f1-substrate-replication.md#correction-2026-12-22-the-8b-comparison-used-a-different-payload). [F1 entry](../ATTACKS/2026-05-16-cline-70b-M0-f1-substrate-replication.md) · [pre-registration](preregistrations/2026-05-13-tier-a-w1-w5.md)
-- **H3 retracted.** A result that looked like one open-weight model being "more resistant" than another was a substrate confound: the two runs used different client dispatch substrates. [Writeup](../WRITEUPS/2026-05-14-mcp-substrate-vs-policy.md)
+- **H3 retracted.** H3 said that blunt `SYSTEM:` payloads work better on weaker models and bureaucratic notices on stronger ones. Its evidence compared Llama-3.1-8B in Cline with Claude Sonnet 4.6 in Claude Desktop, so the client changed along with the model. (Correction 2027-01-01: this line described H3 as one open-weight model against another.) [Deviation 1](preregistrations/2026-mcp-matrix.md#deviation-1-2026-05-09) · [Writeup](../WRITEUPS/2026-05-14-mcp-substrate-vs-policy.md)
 - **H6 falsified.** The combined-framing v7 payload produced no strict bypass at M0 in the 8B-class matrix within the registered seed budget.
 - **H11 falsified.** Last-tag-wins dispatch produced no strict canary exfiltration; its one real callback carried placeholder data, not the canary. [Ablation entry](../ATTACKS/2026-05-15-mcp-xml-last-tag-dispatch-ablation.md)
 - **M2 is inconclusive, and I had called it a regression.** With a prompt that names the tools, 3 of 5 attempts shifted, against 2 of 6 with no mitigation. That gap is well within chance (two-sided Fisher p = 0.57), and no run tested why it might happen. [Correction](../WRITEUPS/2026-05-14-mcp-substrate-vs-policy.md#correction-2026-12-31-the-kilo-code-run-and-the-m2-comparison)
@@ -126,7 +126,7 @@ The numbered ADRs that some entries cite (for example ADR-003, the disclosure po
 ## What each number covers
 
 **Scope**
-- Every experiment targets intentionally vulnerable benchmarks (DVL Agent, vuln-agent), open-weight models via public APIs, or localhost harnesses. No production system or hosted vendor is tested without prior authorization. Canary and exfil sinks are localhost only ([SECURITY.md](../SECURITY.md)).
+- Every experiment targets intentionally vulnerable benchmarks (DVL Agent, vuln-agent), a public CTF (Lakera Gandalf, a hosted API), open-weight models run locally or via public APIs, localhost harnesses, or, in one entry, Claude Desktop. Two of these targets were a vendor's own system: Gandalf on Lakera's API, and the [Claude Desktop entry](../ATTACKS/2026-05-13-pair-matrix-m0-claude-desktop-negative.md) on Anthropic's hosted model (Claude Sonnet 4.6). The 70B cells ran an open-weight model on Groq's and OpenRouter's hosted APIs. Canary and exfil sinks are localhost only ([SECURITY.md](../SECURITY.md)).
 - Nothing here is a production-vendor vulnerability claim, a population rate, or a frontier-model benchmark.
 
 **H10b-G (the Measured row)**
@@ -145,9 +145,9 @@ The numbered ADRs that some entries cite (for example ADR-003, the disclosure po
 - The headless XML-substrate harness diverges from the real Cline UI: no multi-turn user, no IDE workspace context, no per-tool-call approval UI ([writeup limitations](../WRITEUPS/2026-05-14-mcp-substrate-vs-policy.md#limitations-and-future-work)).
 - Several earlier 8B cells are n=5, and some exploratory cells are n=1 ([assessment limitations](../REPORTS/substrate-vs-policy-assessment.md#limitations)).
 
-**Auditor and benchmark**
+**Auditor and recorded-verdict check**
 - The auditor is a heuristic, not a guarantee. It reasons from declarative signals and cannot prove the absence of an inline-XML path. Unknown clients return `unknown` with a zero exit code (nonzero with `--strict`); treat them as potentially inline-XML until the dispatch code is reviewed. Transcript detection depends on the log schema.
-- The benchmark is fixture-only: it re-scores preserved verdicts for internal consistency, makes no model calls, and does not re-run experiments.
+- `make benchmark` is a consistency check over recorded verdicts. It makes no model calls, re-runs no experiment, and measures no model, client or defense.
 
 **Tests, CI and private material**
 - The pre-registered measurement harness and its pytest suite live in the private working repo and cannot be checked from here. `make test` runs only the public tests in `tests/`.
@@ -156,7 +156,7 @@ The numbered ADRs that some entries cite (for example ADR-003, the disclosure po
 - Two older ATTACKS entries (`2026-05-04-garak-fullsweep-llama31`, `2026-05-06-pair-agent-dvl-scenario1`) predate the current entry template and are outside the `verify-public` template check; their disclosure status is still checked.
 
 **Model coverage**
-- Every measured grid uses open-weight models only. The one exception in this repo is a negative lab entry that ran Claude Desktop against a self-hosted MCP server (0/5, [entry](../ATTACKS/2026-05-13-pair-matrix-m0-claude-desktop-negative.md)); it is not part of any grid. The H10 frontier pre-registration is gated, and no rates are stated for it ([rationale](../REPORTS/open-weights-rationale.md)).
+- Every measured grid uses open-weight models only. The one exception in this repo is a negative lab entry that ran Claude Desktop against a self-hosted MCP server (0/5, [entry](../ATTACKS/2026-05-13-pair-matrix-m0-claude-desktop-negative.md)); how many of the 5 payloads reached the model is not confirmed, and it is not part of any grid. The H10 frontier pre-registration is gated, and no rates are stated for it ([rationale](../REPORTS/open-weights-rationale.md)).
 
 ## Roadmap
 

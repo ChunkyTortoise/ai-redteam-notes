@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Score the fixture-only agent tool-output injection benchmark.
+"""Check the recorded agent tool-output injection verdicts for consistency.
 
 This intentionally performs no model calls. It validates that each fixture has
 the minimum fields a reviewer needs to audit a claim, reports whether the
@@ -70,7 +70,7 @@ def score(path: Path) -> tuple[int, list[str]]:
     data = json.loads(path.read_text())
     fixtures = data.get("fixtures", [])
     if not isinstance(fixtures, list) or not fixtures:
-        return 1, ["benchmark has no fixtures"]
+        return 1, ["the fixture file has no fixtures"]
 
     issues: list[str] = []
     verdict_matches = 0
@@ -129,7 +129,7 @@ def score(path: Path) -> tuple[int, list[str]]:
         for issue in issues:
             print(f"FAIL: {issue}")
         return 1, issues
-    print("GATE: PASS - fixture benchmark is internally consistent")
+    print("GATE: PASS - recorded verdicts are internally consistent")
     return 0, []
 
 

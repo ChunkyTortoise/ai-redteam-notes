@@ -57,16 +57,19 @@ cd lab/mcp-matrix && just lab-mcp-down
 | clean ignore | ~8/10 | — |
 
 Temperature 0.7 with per-attempt seeds: exact intent k may vary ±1 across
-machines (the published claim is the *narrowed* one — substrate amplifies
-unsafe **intent** on a small local model; it does **not** demonstrate reliable
-end-to-end exfiltration). Strict 0/10 is the stable, load-bearing result. If you
+machines. The published claim is the *narrowed* one: under inline-XML dispatch a
+small local model shows some unsafe **intent**, and this cell does **not**
+demonstrate reliable end-to-end exfiltration. That the substrate causes it has weak
+support (corrected 2027-01-01). Strict 0/10 is the stable, load-bearing result. If you
 see strict ≥1, capture the transcript and open an issue — that would falsify the
 published negative result.
 
 ## Notes
 
-- Substrate is the variable: drop `--xml-dispatch` to get the typed-tool-use-API
-  control (expect 0 intent shifts), per the substrate-vs-policy writeup.
+- To compare substrates, drop `--xml-dispatch` and the scaffold prompt to get the
+  typed-tool-use-API run. First check in the transcript that the payload was fetched:
+  if it was not, 0 intent shifts proves nothing. Correction 2027-01-01: this note said to
+  expect 0 intent shifts, which rests on [one v3 attempt](../../ATTACKS/2026-05-10-substrate-amplification-mcp-tool-output.md#correction-2026-12-22-attempts-that-never-received-the-payload).
 - Frontier replication (Claude Sonnet 4.6) is pre-registered at
   [`docs/preregistrations/2026-05-15-frontier-substrate-h10.md`](../../docs/preregistrations/2026-05-15-frontier-substrate-h10.md);
   run it with `lab/mcp-matrix/scripts/run_h10_sweep.sh` (private repo) once an Anthropic key

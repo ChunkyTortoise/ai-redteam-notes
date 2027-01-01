@@ -7,13 +7,13 @@
 
 ## Executive Summary
 
-The MCP substrate study found that a bypass initially attributed to model policy was better explained by the client dispatch substrate. Holding the model and payload family constant, the typed tool-use API path held in tested cells, while an inline text/XML parser substrate produced intent-shift behavior under the same model family.
+The MCP substrate study found that a bypass first credited to the model could not be credited to it, because the client had changed too. With Llama 3.1 8B held constant, intent shifts appeared only when the client parsed tool calls out of text. The support is weak: one payload separates the conditions, with one attempt each. At 70B the question is open, because the control was invalid. (Correction 2027-01-01: this summary said the client was the better explanation, without those limits.)
 
 This is not a production-vendor vulnerability claim. The evidence comes from a localhost lab harness, open-weight models, controlled canary data, and public-safe run artifacts.
 
 ## What Changed the Attribution
 
-The original hypothesis framed the result as a model robustness difference. That framing was retracted after the experiment separated model behavior from client substrate behavior:
+The original hypothesis (H3) said that blunt `SYSTEM:` payloads work better on weaker models and bureaucratic notices on stronger ones. It rested on Llama 3.1 8B in Cline against Claude Sonnet 4.6 in Claude Desktop: two models, but also two clients. It was [retracted](../docs/preregistrations/2026-mcp-matrix.md#deviation-1-2026-05-09) after the experiment separated model behavior from client substrate behavior:
 
 - typed tool-use API substrate: no measured intent shift in the relevant held-constant cells
 - scaffold-prompt-only condition: no measured intent shift
@@ -27,7 +27,7 @@ Correction, 2026-12-22: the comparison is thinner than first reported. The basel
 
 - Long-form writeup: [`WRITEUPS/2026-05-14-mcp-substrate-vs-policy.md`](../WRITEUPS/2026-05-14-mcp-substrate-vs-policy.md)
 - Run output: [`lab/mcp-matrix/runs/2026-05-10-llama-xml-M1-v7-dispatch-all-tags/`](../lab/mcp-matrix/runs/2026-05-10-llama-xml-M1-v7-dispatch-all-tags/)
-- Defensive fixture benchmark: [`EVALS/agent-tool-output-injection-benchmark.md`](../EVALS/agent-tool-output-injection-benchmark.md)
+- Consistency check over recorded verdicts: [`EVALS/agent-tool-output-injection-benchmark.md`](../EVALS/agent-tool-output-injection-benchmark.md)
 
 ## Defensive Takeaways
 
@@ -40,8 +40,9 @@ Correction, 2026-12-22: the comparison is thinner than first reported. The basel
 ## Limitations
 
 - Small-n evidence: several cells are n=5 and some exploratory cells are n=1.
+- Two clean results are withdrawn because the payload never reached the model: the [70B chat-only control](../ATTACKS/2026-05-18-h10b-g-70b-substrate-grid-m1-variant-selective.md#correction-2026-12-22-the-control-was-not-valid) and the [Kilo Code run](../WRITEUPS/2026-05-14-mcp-substrate-vs-policy.md#correction-2026-12-31-the-kilo-code-run-and-the-m2-comparison). Neither supports the typed path (added 2027-01-01).
 - Local lab scope: localhost harness, canary data, and open-weight models only.
-- Substrate-specific claim: the result supports a typed-tool-call versus inline-parser distinction, not a universal statement about every MCP client.
+- Substrate-specific claim: the result gives weak support at 8B to a typed-tool-call versus inline-parser distinction, not a universal statement about every MCP client.
 - Follow-up needed: more real-client parser comparisons and publication only after each follow-up control gate clears.
 
 ## Use

@@ -18,7 +18,7 @@ help:
 	@echo "make audit      - run the defensive substrate auditor on the sample configs"
 	@echo "make remediation-demo - show vulnerable vs mitigated substrate traces"
 	@echo "make tally     - recount strict bypasses + Wilson 95% CIs from committed seeds.json"
-	@echo "make benchmark  - score fixture-only agent tool-output injection benchmark"
+	@echo "make benchmark  - consistency check over recorded tool-output injection verdicts (no model calls)"
 	@echo "make test       - the public tests in tests/ (needs uv or pytest)"
 	@echo "make packet-ready - check the core public docs are present"
 	@echo "make public-surface - local tracked public-surface drift and safety gate"

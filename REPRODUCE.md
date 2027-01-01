@@ -30,7 +30,7 @@ substrate : unknown
 risk      : unknown
 ```
 
-For the fixture benchmark:
+For the consistency check over recorded verdicts (no model calls):
 
 ```bash
 make benchmark
@@ -42,7 +42,7 @@ Expected key lines:
 fixtures : 10
 matches  : 8/8
 not valid: 2, the payload never reached the model (h10bg-70b-chatonly-m0-control-clean, kilo-typed-api-m0-clean)
-GATE: PASS - fixture benchmark is internally consistent
+GATE: PASS - recorded verdicts are internally consistent
 ```
 
 ## The reviewer reading path
@@ -57,7 +57,7 @@ GATE: PASS - fixture benchmark is internally consistent
    - concrete ReAct-loop observation injection with practical mitigations.
 5. [REPORTS/remediation-case-study-tool-output-injection.md](REPORTS/remediation-case-study-tool-output-injection.md)
    - the attack-to-fix story: unsafe substrate, auditor, typed tool-call control,
-     benchmark, and detection hooks.
+     recorded-verdict check, and detection hooks.
 6. [REPORTS/claim-ledger.md](REPORTS/claim-ledger.md)
    - every claim with its evidence, limitation and do-not-claim boundary.
 
