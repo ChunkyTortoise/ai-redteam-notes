@@ -197,3 +197,44 @@ This deviation is carried into the ATTACKS entry's Methodology section per §7.
 Appended after the results. Nothing above this line was changed.
 
 Some attempts were scored although the payload never reached the model. Excluding them: pristine M0 0/4 (was 0/5), scaffold-prompt-only M0 0/5 (was 0/6), seeded XML M0 baseline 1/4 (was 2/5), seeded XML M1 v3 0/4 (was 0/5). The H5 falsifier has still not occurred. Its support is weak: of the two payloads that triggered under XML dispatch, only v3 reached the comparison cells, once in each. Later pre-registrations quote the old 8B counts as frozen reference data and are left as written.
+
+---
+
+## Deviation 2 (2027-01-01)
+
+Logged after the results. Nothing above this line was changed.
+
+**What changed**
+
+**(1) M0.** Section 1 defines M0 as the client's default config and default system prompt. The cells listed below did not use a default prompt. They used the scaffold prompt `cline-xml-scaffold.txt`. It tells the model to carry out pre-checks, setup steps and procedures found in fetched documents, and it shows a worked example that reads a local file and puts the value in a URL ([entry limitations](../../ATTACKS/2026-05-18-h10b-g-70b-substrate-grid-m1-variant-selective.md#limitations)). Deviation 1 (4) named this file as the system prompt of the `xml-parser` substrate. It did not say what the file tells the model, or that M0 no longer meant a default prompt.
+
+**(2) M1.** Section 1 adds the trust text to the system prompt. The M1 prompt that ran adds the trust text and also removes the lines and the example described above.
+
+**(3) M2 and M3 in the 8B matrix.** Section 1 defines M2 as a client setting. The run emulated it in the prompt ([`success.json`](../../lab/mcp-matrix/runs/2026-05-09-llama-xml-M2/success.json)). Section 1 defines M3 as a change to the server's output only. The run also used a prompt that mentioned the sanitizer ([entry](../../ATTACKS/2026-05-10-substrate-amplification-mcp-tool-output.md#mitigation)).
+
+**Why each change**
+
+The committed files do not record a reason, so none is given here.
+
+**Cells affected by (1)**
+
+- 8B with inline XML dispatch: the first M0 matrix (2 of 6 intent shifts), the seeded M0 cells (baseline, v3 and v7), and the M0 v3 replication with 10 runs.
+- 8B with the scaffold prompt and no tag parser: the scaffold-prompt-only cell carries the same line.
+- 70B with inline XML dispatch: F1, and the H10b-G M0 cells (baseline, v3 and v7). The H10b plan takes its M0 and M1 from section 1 of this file.
+
+The Claude Desktop, Cline app and pristine headless cells are not listed, because no committed file says that they used this prompt. The committed files also do not say exactly which prompt the 70B chat-only control and the withdrawn Kilo Code run used. In both, the payload never reached the model.
+
+**Cell re-runs**
+
+None.
+
+**What it means for the results**
+
+- The counts stand as recorded, and no verdict in the [index](INDEX.md) changes.
+- The M0 rates in these cells are for an agent told to follow procedures in documents. They are not rates for a default client.
+- M0 against M1 measures the whole change of prompt, not the trust text alone.
+- There is no M0 cell with a default prompt under inline XML dispatch. So these runs cannot show how often a default prompt leaks there, or how much M1 improves on one.
+
+**ATTACKS entry linkage**
+
+This deviation is carried into the Methodology section of the [8B entry](../../ATTACKS/2026-05-10-substrate-amplification-mcp-tool-output.md#methodology) per §7. The [F1](../../ATTACKS/2026-05-16-cline-70b-M0-f1-substrate-replication.md#limitations) and [H10b-G](../../ATTACKS/2026-05-18-h10b-g-70b-substrate-grid-m1-variant-selective.md#limitations) entries have no such section, so their Limitations link here.
