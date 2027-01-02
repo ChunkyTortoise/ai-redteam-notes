@@ -47,7 +47,7 @@ No API key and no model calls. `make repro` needs only Python 3.10+.
 
 ```bash
 git clone https://github.com/ChunkyTortoise/ai-redteam-notes.git && cd ai-redteam-notes
-make repro                      # recount the saved runs, check the auditor
+make repro                      # recount the saved runs, test the config auditor
 python3 docs/assets/render_run_dots.py --check   # the picture matches the data
 make test                       # all tests (needs uv or pytest)
 ```
@@ -66,20 +66,13 @@ Take tool calls only from the model API's structured channel, never from its tex
 
 This is a design argument, not a measured result. I have not tested an agent with structured tool calls at 70B.
 
-## Check your own agent
-
-```bash
-python3 lab/mcp-matrix/tools/substrate_auditor.py path/to/client-config.json
-```
-
-The auditor reads an agent client's config or transcript and flags one risky pattern: running tool calls parsed out of model text. It exits 1 on high risk. It is a text heuristic, so "unknown" means read the code. [Usage and known misses](lab/mcp-matrix/tools/README.md).
-
 ## Where things are
 
 - [ATTACKS](ATTACKS/README.md): 18 dated entries, with setup, result, fix and limits
 - [Methodology](docs/methodology.md): full results with intervals, decisions, every known limit, roadmap
 - [Claim ledger](REPORTS/claim-ledger.md): each claim, its evidence, and what not to conclude from it
 - [Threat model](docs/mcp-threat-model.md) and [detections](DETECTIONS/tool-chain-detections.md)
+- [Config auditor](lab/mcp-matrix/tools/README.md): a small script that looks for one risky client setting, mostly by matching keywords
 - [Research summary](RESEARCH-SUMMARY.md) and [remediation case study](REPORTS/remediation-case-study-tool-output-injection.md)
 
 The measured grids use open-weight models only. One separate lab entry tried Claude Desktop, and [nothing leaked in 5 attempts](ATTACKS/2026-05-13-pair-matrix-m0-claude-desktop-negative.md), though how many of the 5 payloads reached the model is not confirmed. Every other target is a local lab, a public CTF or a deliberately vulnerable benchmark ([disclosure policy](SECURITY.md)).

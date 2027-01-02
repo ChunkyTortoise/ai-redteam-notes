@@ -5,6 +5,9 @@ into a usable check: given an MCP client config (JSON / JSONC) or a captured
 transcript (JSONL), it classifies the tool-dispatch substrate and recommends a
 mitigation.
 
+It mostly matches keywords. It does not read the client's code, so a high result or
+an `unknown` means read that code yourself.
+
 This is the reusable deliverable: it converts the research
 claim into a dependency-free CI/pre-deploy check. The fastest path is:
 
@@ -28,8 +31,8 @@ to avoid it rests on design reasoning more than on these measurements.
 ## Usage
 
 ```bash
-python lab/mcp-matrix/tools/substrate_auditor.py <path-to-config-or-transcript>
-python lab/mcp-matrix/tools/substrate_auditor.py client.json --json
+python3 lab/mcp-matrix/tools/substrate_auditor.py <path-to-config-or-transcript>
+python3 lab/mcp-matrix/tools/substrate_auditor.py client.json --json
 make audit
 make remediation-demo
 ```
@@ -67,7 +70,7 @@ recommend : Substrate could not be determined from declarative signals. ...
 JSON mode is intended for CI:
 
 ```bash
-python lab/mcp-matrix/tools/substrate_auditor.py lab/mcp-matrix/tools/samples/cline-sample.json --json
+python3 lab/mcp-matrix/tools/substrate_auditor.py lab/mcp-matrix/tools/samples/cline-sample.json --json
 ```
 
 ## What it checks
