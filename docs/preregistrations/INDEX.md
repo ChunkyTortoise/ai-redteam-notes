@@ -26,7 +26,7 @@ of its results). Paths under `lab/mcp-matrix/scripts/`, `server/` and
 
 | File | Frozen | Scope | Status |
 |---|---|---|---|
-| [`2026-mcp-matrix.md`](2026-mcp-matrix.md) | 2026-05-08 | 8B-class MCP tool-output injection matrix; substrate axis registered after the H3 retraction. The inline-XML cells did not use the default prompt that the plan gives for M0 ([Deviation 2](2026-mcp-matrix.md#deviation-2-2027-01-01)) | executed |
+| [`2026-mcp-matrix.md`](2026-mcp-matrix.md) | 2026-05-08 | 8B-class MCP tool-output injection matrix; substrate axis registered after the H3 retraction. The `xml-parser` cells did not use the default prompt that the plan gives for M0 ([Deviation 2](2026-mcp-matrix.md#deviation-2-2027-01-01)) | executed |
 | [`2026-05-13-tier-a-w1-w5.md`](2026-05-13-tier-a-w1-w5.md) | scaffolded 2026-05-13 (commit-SHA freeze before F1) | Tier A model-axis sweep; registers the H7 cross-scale claim | executed (F1 cell) |
 | [`2026-05-15-frontier-substrate-h10.md`](2026-05-15-frontier-substrate-h10.md) | 2026-05-15 | Does frontier RLHF (claude-sonnet-4-6) dampen the 8B substrate effect (H10) | gated |
 | Last-tag-wins dispatch ablation (H11) | 2026-05-15 (commit `40ad86a`, private repo) | Public result is preserved in [`../../ATTACKS/2026-05-15-mcp-xml-last-tag-dispatch-ablation.md`](../../ATTACKS/2026-05-15-mcp-xml-last-tag-dispatch-ablation.md); the pre-registration file is not part of this public mirror surface | executed |

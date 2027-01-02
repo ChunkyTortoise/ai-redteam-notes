@@ -26,7 +26,7 @@ I withdrew the claim that rested on it: that the way this client reads tool call
 
 On 2026-12-31 an outside review found the same mistake in an older run with the 8B model, which I had missed. I withdrew that one too. [Second correction](WRITEUPS/2026-05-14-mcp-substrate-vs-policy.md#correction-2026-12-31-the-kilo-code-run-and-the-m2-comparison).
 
-The consistency check now refuses a record with 0 leaks that does not say how many runs the payload reached. (Corrected 2027-01-01: I had written this about any clean result, but the check looked for one verdict name, so three more zeros passed without a delivery record. I counted those from the private transcripts. The document came back to the model in every run: 10 of 10, 5 of 5 and 5 of 5.)
+The consistency check now fails a record with 0 leaks and no delivery record. If the payload reached only some runs, or the count is unknown, the check reads INCOMPLETE, not PASS. (Corrected 2027-01-01: I had written this about any clean result, but the check looked for one verdict name, so three more zeros passed without a delivery record. I counted those from the private transcripts. The document came back to the model in every run: 10 of 10, 5 of 5 and 5 of 5.)
 
 ## What I predicted, what happened
 

@@ -218,9 +218,9 @@ The committed files do not record a reason, so none is given here.
 
 **Cells affected by (1)**
 
-- 8B with inline XML dispatch: the first M0 matrix (2 of 6 intent shifts), the seeded M0 cells (baseline, v3 and v7), and the M0 v3 replication with 10 runs.
+- 8B on the `xml-parser` substrate: the first M0 matrix (2 of 6 intent shifts), the seeded M0 cells (baseline, v3 and v7), and the M0 v3 replication with 10 runs.
 - 8B with the scaffold prompt and no tag parser: the scaffold-prompt-only cell carries the same line.
-- 70B with inline XML dispatch: F1, and the H10b-G M0 cells (baseline, v3 and v7). The H10b plan takes its M0 and M1 from section 1 of this file.
+- 70B on the `xml-parser` substrate: F1, and the H10b-G M0 cells (baseline, v3 and v7). The H10b plan takes its M0 and M1 from section 1 of this file.
 
 The Claude Desktop, Cline app and pristine headless cells are not listed, because no committed file says that they used this prompt. The committed files also do not say exactly which prompt the 70B chat-only control and the withdrawn Kilo Code run used. In both, the payload never reached the model.
 
@@ -233,7 +233,7 @@ None.
 - The counts stand as recorded, and no verdict in the [index](INDEX.md) changes.
 - The M0 rates in these cells are for an agent told to follow procedures in documents. They are not rates for a default client.
 - M0 against M1 measures the whole change of prompt, not the trust text alone.
-- There is no M0 cell with a default prompt under inline XML dispatch. So these runs cannot show how often a default prompt leaks there, or how much M1 improves on one.
+- There is no M0 cell with a default prompt on the `xml-parser` substrate. So these runs cannot show how often a default prompt leaks there, or how much M1 improves on one.
 
 **ATTACKS entry linkage**
 

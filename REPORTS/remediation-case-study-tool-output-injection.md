@@ -30,7 +30,7 @@ Expected reviewer-level outcome:
 
 - `make repro` runs the dependency-free self-check and shows the auditor flagging an inline-XML config and reporting a config that claims typed calls as unknown.
 - `make remediation-demo` compares an inline XML dispatch transcript against a structured tool-call transcript.
-- `make benchmark` checks that the recorded verdicts agree with their counts and intervals, and that every zero says how many runs the payload reached. It does not test the fix.
+- `make benchmark` checks that the recorded verdicts agree with their counts and intervals, and that every zero has a delivery record. It does not test the fix.
 
 ## Why The Fix Is Architectural
 
