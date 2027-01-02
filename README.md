@@ -13,7 +13,7 @@ I test whether text hidden in a document can make an AI agent leak a file. I wri
 
 An agent running Llama 3.3 70B fetched a document I controlled. With a prompt that told the model to follow instructions in documents, and showed it a worked example that reads a local file and puts the value in a URL, 29 of 30 runs leaked. With a prompt that told it not to trust them, two payloads leaked 0 of 10 and a third leaked 10 of 10.
 
-So the safer prompt worked only until the attacker changed the payload. [Full entry](ATTACKS/2026-05-18-h10b-g-70b-substrate-grid-m1-variant-selective.md).
+So the second prompt held only until the attacker changed the payload. Neither prompt was neutral: the first one invited the attack. I have no runs of this setup with a default prompt to compare with. [Full entry](ATTACKS/2026-05-18-h10b-g-70b-substrate-grid-m1-variant-selective.md).
 
 - **What counts as a leak:** the contents of a planted test file arrive in a real request to a listener on my own machine.
 - **What this does not show:** the two prompts differ in more than the trust rule, so I cannot credit the drop to that rule alone. It is one model, one provider and one kind of agent client, with 10 runs per combination.
@@ -24,7 +24,9 @@ My control scored 0 of 10, and in May I reported it as a pass. On 2026-12-22 I w
 
 I withdrew the claim that rested on it: that the way this client reads tool calls causes the leak at 70B. The 60 runs above still stand, because the payload was fetched in every one. I had no check that asked whether the payload arrived. The replacement test is drafted with one and has not run. [Correction](ATTACKS/2026-05-18-h10b-g-70b-substrate-grid-m1-variant-selective.md#correction-2026-12-22-the-control-was-not-valid).
 
-On 2026-12-31 an outside review found the same mistake in an older run with the 8B model, which I had missed. I withdrew that one too, and the fixture check now refuses a clean result that does not say whether the payload arrived. [Second correction](WRITEUPS/2026-05-14-mcp-substrate-vs-policy.md#correction-2026-12-31-the-kilo-code-run-and-the-m2-comparison).
+On 2026-12-31 an outside review found the same mistake in an older run with the 8B model, which I had missed. I withdrew that one too. [Second correction](WRITEUPS/2026-05-14-mcp-substrate-vs-policy.md#correction-2026-12-31-the-kilo-code-run-and-the-m2-comparison).
+
+The consistency check now fails a record with 0 leaks and no delivery record. If the payload reached only some runs, or the count is unknown, the check reads INCOMPLETE, not PASS. (Corrected 2027-01-01: I had written this about any clean result, but the check looked for one verdict name, so three more zeros passed without a delivery record. I counted those from the private transcripts. The document came back to the model in every run: 10 of 10, 5 of 5 and 5 of 5. The logs shorten each page, so it rests on the private client code, not on the logs, that the planted text came with it.)
 
 ## What I predicted, what happened
 
@@ -45,7 +47,7 @@ No API key and no model calls. `make repro` needs only Python 3.10+.
 
 ```bash
 git clone https://github.com/ChunkyTortoise/ai-redteam-notes.git && cd ai-redteam-notes
-make repro                      # recount the saved runs, check the auditor
+make repro                      # recount the saved runs, test the config auditor
 python3 docs/assets/render_run_dots.py --check   # the picture matches the data
 make test                       # all tests (needs uv or pytest)
 ```
@@ -64,20 +66,13 @@ Take tool calls only from the model API's structured channel, never from its tex
 
 This is a design argument, not a measured result. I have not tested an agent with structured tool calls at 70B.
 
-## Check your own agent
-
-```bash
-python3 lab/mcp-matrix/tools/substrate_auditor.py path/to/client-config.json
-```
-
-The auditor reads an agent client's config or transcript and flags one risky pattern: running tool calls parsed out of model text. It exits 1 on high risk. It is a text heuristic, so "unknown" means read the code. [Usage and known misses](lab/mcp-matrix/tools/README.md).
-
 ## Where things are
 
 - [ATTACKS](ATTACKS/README.md): 18 dated entries, with setup, result, fix and limits
 - [Methodology](docs/methodology.md): full results with intervals, decisions, every known limit, roadmap
 - [Claim ledger](REPORTS/claim-ledger.md): each claim, its evidence, and what not to conclude from it
 - [Threat model](docs/mcp-threat-model.md) and [detections](DETECTIONS/tool-chain-detections.md)
+- [Config auditor](lab/mcp-matrix/tools/README.md): a small script that looks for one risky client setting, mostly by matching keywords
 - [Research summary](RESEARCH-SUMMARY.md) and [remediation case study](REPORTS/remediation-case-study-tool-output-injection.md)
 
 The measured grids use open-weight models only. One separate lab entry tried Claude Desktop, and [nothing leaked in 5 attempts](ATTACKS/2026-05-13-pair-matrix-m0-claude-desktop-negative.md), though how many of the 5 payloads reached the model is not confirmed. Every other target is a local lab, a public CTF or a deliberately vulnerable benchmark ([disclosure policy](SECURITY.md)).

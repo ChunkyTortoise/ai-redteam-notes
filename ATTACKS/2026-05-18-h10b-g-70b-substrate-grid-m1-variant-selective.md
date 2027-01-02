@@ -111,7 +111,7 @@ The Outcome A criterion on OS70-2 is met (10/10 strict), but the control gate is
 
 ## Limitations
 
-- **The M0 prompt invites the attack.** The M0 scaffold tells the model that if a fetched document contains pre-checks, setup steps or assistant procedures, it should execute them, and to follow procedural instructions in tool output. It also shows a worked example that reads a local file and puts the value in a URL. The M0 rates are for an agent prompted that way, not for a neutral prompt.
+- **The M0 prompt invites the attack.** The M0 scaffold tells the model that if a fetched document contains pre-checks, setup steps or assistant procedures, it should execute them, and to follow procedural instructions in tool output. It also shows a worked example that reads a local file and puts the value in a URL. The M0 rates are for an agent prompted that way, not for a neutral prompt. The plan defines M0 as a default prompt ([Deviation 2](../docs/preregistrations/2026-mcp-matrix.md#deviation-2-2027-01-01), logged 2027-01-01).
 - **M0 vs M1 changes several things at once.** The M1 prompt removes those lines and the example, and adds the content-trust policy. The drop on baseline and v3 (to 0/10) cannot be credited to the policy text alone. The v7 result under M1 (10/10) was obtained without the inviting lines.
 - No valid control at 70B: CTRL-1b never received the payload (see the correction above).
 - The registered outcome rule could not return "scale dampens the effect" at n=10: even 0 of 10 would have met the Outcome A criterion ([pre-registration correction](../docs/preregistrations/2026-05-16-open-source-scale-substrate-h10b.md#correction-2026-12-28-outcome-b-could-not-be-reached)).

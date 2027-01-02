@@ -42,6 +42,7 @@ Expected key lines:
 fixtures : 10
 matches  : 8/8
 not valid: 2, the payload never reached the model (h10bg-70b-chatonly-m0-control-clean, kilo-typed-api-m0-clean)
+gaps     : 0, the payload missed some runs or the record does not say
 GATE: PASS - recorded verdicts are internally consistent
 ```
 
