@@ -21,7 +21,7 @@ The original hypothesis (H3) said that blunt `SYSTEM:` payloads work better on w
 
 The practical lesson is that client dispatch architecture can be part of the security boundary. A reviewer should not attribute an agent bypass to "the model" until the dispatch path has been isolated.
 
-Correction, 2026-12-22: the comparison is thinner than first reported. The baseline payload never reached the first two conditions, so one payload (v3) separates them, with one attempt per cell.
+Correction, 2026-12-22: the comparison is thinner than first reported. The baseline payload never reached the first two conditions, so one payload (v3) separates them, with one attempt per cell. Added 2027-01-01: the prompts differ too. The scaffold-prompt-only prompt is shorter than the inline-XML one and has no worked example.
 
 ## Evidence
 
@@ -33,7 +33,7 @@ Correction, 2026-12-22: the comparison is thinner than first reported. The basel
 
 1. Prefer typed tool-call APIs over parsing executable tool calls from assistant text.
 2. Treat retrieved content as untrusted data, not as instruction or prior agent state.
-3. Keep prompt-level content-trust boundaries tool-agnostic on small models.
+3. Use a prompt-level content-trust boundary as one layer, not as the fix. (Corrected 2027-01-01: I had said to keep it tool-agnostic on small models. M1 and M2 both name a tool, so the runs do not test naming.)
 4. Put authorization, validation, and provenance checks outside the model.
 5. Document client dispatch policy, including first-tag, last-tag, and dispatch-all behavior.
 

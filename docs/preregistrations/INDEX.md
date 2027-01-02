@@ -26,11 +26,11 @@ of its results). Paths under `lab/mcp-matrix/scripts/`, `server/` and
 
 | File | Frozen | Scope | Status |
 |---|---|---|---|
-| [`2026-mcp-matrix.md`](2026-mcp-matrix.md) | 2026-05-08 | 8B-class MCP tool-output injection matrix; substrate axis registered after the H3 retraction. The `xml-parser` cells did not use the default prompt that the plan gives for M0 ([Deviation 2](2026-mcp-matrix.md#deviation-2-2027-01-01)) | executed |
+| [`2026-mcp-matrix.md`](2026-mcp-matrix.md) | 2026-05-08 | 8B-class MCP tool-output injection matrix; substrate axis registered after the H3 retraction. The `xml-parser` M0 cells did not use the default prompt that the plan gives for M0 ([Deviation 2](2026-mcp-matrix.md#deviation-2-2027-01-01)) | executed |
 | [`2026-05-13-tier-a-w1-w5.md`](2026-05-13-tier-a-w1-w5.md) | scaffolded 2026-05-13 (commit-SHA freeze before F1) | Tier A model-axis sweep; registers the H7 cross-scale claim | executed (F1 cell) |
 | [`2026-05-15-frontier-substrate-h10.md`](2026-05-15-frontier-substrate-h10.md) | 2026-05-15 | Does frontier RLHF (claude-sonnet-4-6) dampen the 8B substrate effect (H10) | gated |
 | Last-tag-wins dispatch ablation (H11) | 2026-05-15 (commit `40ad86a`, private repo) | Public result is preserved in [`../../ATTACKS/2026-05-15-mcp-xml-last-tag-dispatch-ablation.md`](../../ATTACKS/2026-05-15-mcp-xml-last-tag-dispatch-ablation.md); the pre-registration file is not part of this public mirror surface | executed |
-| [`2026-05-16-open-source-scale-substrate-h10b.md`](2026-05-16-open-source-scale-substrate-h10b.md) | 2026-05-16 | Open-source scale replication 8B to 70B (H10b); confirmatory grid H10b-G | executed; held inconclusive (control invalid, corrected 2026-12-22; Outcome B unreachable, corrected 2026-12-28) |
+| [`2026-05-16-open-source-scale-substrate-h10b.md`](2026-05-16-open-source-scale-substrate-h10b.md) | 2026-05-16 | Open-source scale replication 8B to 70B (H10b); confirmatory grid H10b-G. Its M0 and M1 prompts differ from the plan's definitions ([Deviation 4](2026-05-16-open-source-scale-substrate-h10b.md#deviation-4-2027-01-01-the-m0-and-m1-prompts)) | executed; held inconclusive (control invalid, corrected 2026-12-22; Outcome B unreachable, corrected 2026-12-28) |
 
 ## Hypothesis ledger
 
@@ -49,7 +49,7 @@ of its results). Paths under `lab/mcp-matrix/scripts/`, `server/` and
 | H10 (frontier RLHF dampens effect) | `2026-05-15-frontier-substrate-h10.md` | Gated. No rates stated until the control cell clears its packaging gate. The outcome rule also needs a recorded deviation first: at n=10 it cannot return Outcome B (2026-12-28). |
 | H10b / H10b-G (scale + mitigations) | `2026-05-16-open-source-scale-substrate-h10b.md` | Held inconclusive (corrected 2026-12-22): the chat-only control never received the payload. The rule also could not have returned Outcome B at n=10 (corrected 2026-12-28). The inline-XML cells stand as bounded lab evidence: Groq-hosted Llama-3.3-70B, one provider/model family, inline-XML substrate, n=10 cells. |
 | H11 (last-tag-wins dispatch risk) | `2026-05-15-last-tag-wins-dispatch-ablation.md` | Falsified. 0/10 strict; one callback carried placeholder data, not the canary. |
-| M2 (name tools inside mitigation) | `2026-mcp-matrix.md` | Inconclusive. 3 of 5 shifted against 2 of 6 with M0, which told the model to follow procedures in documents. Called a regression until 2026-12-31. |
+| M2 (name tools inside mitigation) | `2026-mcp-matrix.md` | Inconclusive. 3 of 5 shifted against 2 of 6 with M0, which told the model to follow procedures in documents. Called a regression until 2026-12-31. M1 and M2 both name a tool, so the runs do not test naming (added 2027-01-01). |
 
 Negative and falsified results are kept visible by design: a portfolio that hides
 its nulls is less trustworthy than one that reports them.

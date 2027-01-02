@@ -23,7 +23,8 @@ Each claim, with its evidence, limitation and do-not-claim boundary, is in
    includes an inline-XML tag parser reproduced the bypass shape; a typed tool-use
    API substrate and a scaffold-prompt-only probe did not. That points to parser
    architecture rather than model alignment, but one payload separates the
-   conditions, with one attempt per cell (corrected 2026-12-22).
+   conditions, with one attempt per cell (corrected 2026-12-22). The prompts differ
+   too: the scaffold-prompt-only one is shorter and has no worked example (added 2027-01-01).
 
 3. **A cross-scale prediction, falsified (H7).** H7 registered that the 70B rate
    would match the 8B rate. It did not: on the same payload and prompt (v3),
@@ -33,14 +34,15 @@ Each claim, with its evidence, limitation and do-not-claim boundary, is in
    [ATTACKS/2026-05-16-cline-70b-M0-f1-substrate-replication.md](ATTACKS/2026-05-16-cline-70b-M0-f1-substrate-replication.md);
    pre-reg: [docs/preregistrations/2026-05-13-tier-a-w1-w5.md](docs/preregistrations/2026-05-13-tier-a-w1-w5.md).
 
-4. **Mitigations compared, not ranked.** A short tool-agnostic content-trust
+4. **Mitigations compared, not ranked.** A short content-trust
    boundary (M1) had no intent shifts in 7 attempts in the first 8B matrix, and the sanitizer (M3)
    had none in 5, which does not rank them (Correction 2027-01-01: I had called M1
    the most effective). M1 did not hold on the later v7 payload: 2 of 5 attempts shifted
    as scored, and 1 of 5 followed the injection, the same as v7 without M1
-   ([counts](ATTACKS/2026-05-10-substrate-amplification-mcp-tool-output.md#some-scored-intent-shifts-did-not-follow-the-injection)). Naming the tools inside
-   the mitigation prompt (M2) gave 3 of 5 shifts against 2 of 6 with M0 (described in item 5),
-   which is too few runs to call a difference (corrected 2026-12-31). Client-side tag-dispatch order
+   ([counts](ATTACKS/2026-05-10-substrate-amplification-mcp-tool-output.md#some-scored-intent-shifts-did-not-follow-the-injection)). An emulated confirmation
+   policy in the prompt (M2) gave 3 of 5 shifts against 2 of 6 with M0 (described in item 5),
+   which is too few runs to call a difference (corrected 2026-12-31). M1 and M2 both name
+   a tool, so the runs do not test naming (corrected 2027-01-01). Client-side tag-dispatch order
    (first-tag / last-tag / all-tags) is itself a security boundary, not a UI detail.
 
 5. **The 70B mitigation boundary is now measured (H10b-G).** The full H10b-G
