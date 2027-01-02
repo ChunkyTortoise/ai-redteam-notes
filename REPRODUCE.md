@@ -68,8 +68,8 @@ held inconclusive (corrected 2026-12-22). The six inline-XML cells stand.
 ## The defensive deliverable
 
 `lab/mcp-matrix/tools/substrate_auditor.py` turns the research finding into a
-usable check (classify an MCP client's tool-dispatch substrate, recommend the
-M1 mitigation). See `lab/mcp-matrix/tools/README.md` for usage and its honest
+usable check (classify an MCP client's tool-dispatch substrate, recommend typed
+tool calls first and the M1 prompt as a second layer). See `lab/mcp-matrix/tools/README.md` for usage and its honest
 limitations (it is a heuristic, not a guarantee).
 
 For the 30-second remediation demo:

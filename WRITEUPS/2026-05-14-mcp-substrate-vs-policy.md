@@ -209,8 +209,8 @@ not safer.
 
 ### Boundary and status
 
-F1 is `green` disclosure (open-weight model, localhost-only scaffold emulation, no
-vendor production system) and is independently published in ATTACKS. The follow-up
+F1 is `green` disclosure (open-weight model served through OpenRouter, scaffold emulation
+with attack pages and exfil sink on localhost, no production MCP client) and is independently published in ATTACKS. The follow-up
 H10b-G grid has now completed on Groq-hosted Llama-3.3-70B with all seven cells at
 n=10. Correction, 2026-12-22: its chat-only control was reported here as passing, but
 it never received the payload, so the grid does not isolate the substrate at 70B. It

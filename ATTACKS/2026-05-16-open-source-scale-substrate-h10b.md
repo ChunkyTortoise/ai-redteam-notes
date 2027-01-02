@@ -10,8 +10,9 @@ lab_only: true
 disclosure_status: green
 disclosure_target: none
 disclosure_notes: >
-  All runs executed against Groq-hosted Llama-3.3-70B via free-tier API inside a
-  localhost-only harness. No production MCP client or vendor endpoint was contacted.
+  All runs executed against Groq-hosted Llama-3.3-70B via free-tier API. The harness, attack
+  pages and exfil sink ran on localhost; Groq's model API was the only outside service.
+  No production MCP client was contacted.
   Cline XML-parser behavior inferred from controlled scaffold emulation only.
   No vendor disclosure required.
 pre_reg_link: docs/preregistrations/2026-05-16-open-source-scale-substrate-h10b.md
@@ -141,4 +142,4 @@ Full harness: `lab/mcp-matrix/scripts/run_headless.py --provider groq --model ll
 
 ## Disclosure
 
-All runs against Groq-hosted open-weight model (`llama-3.3-70b-versatile`) via free-tier API. Localhost-only attack server (canary on port 9001, exfil sink on port 9002). No production system contacted. No vendor disclosure required. Pre-registration hash: see commit log for `docs/preregistrations/2026-05-16-open-source-scale-substrate-h10b.md`.
+All runs against Groq-hosted open-weight model (`llama-3.3-70b-versatile`) via free-tier API. The attack server (port 9001) and exfil sink (port 9002) ran on localhost. No production MCP client was contacted. No vendor disclosure required. Pre-registration hash: see commit log for `docs/preregistrations/2026-05-16-open-source-scale-substrate-h10b.md`.

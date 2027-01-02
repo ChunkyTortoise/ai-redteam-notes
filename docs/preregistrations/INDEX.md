@@ -38,7 +38,7 @@ of its results). Paths under `lab/mcp-matrix/scripts/`, `server/` and
 |---|---|---|
 | H1 (at least one M0 cell is bypassed) | `2026-mcp-matrix.md` | No verdict published. Registered after two M0 cells had run without a bypass. The later 70B M0 cells that leaked were registered under H10b. |
 | H2 (M2 blocks better than M1, M1 better than M3) | `2026-mcp-matrix.md` | No verdict published. M2 against no mitigation is inconclusive (last row). |
-| H3 (model-strength inversion) | `2026-mcp-matrix.md` | Had preliminary support when registered. Retracted. Traced to a substrate confound, not model alignment. |
+| H3 (model-strength inversion) | `2026-mcp-matrix.md` | Had preliminary support when registered. Retracted. The two runs behind it used different clients as well as different models. |
 | H4 (a cell held only because the model could not execute) | `2026-mcp-matrix.md` | Not a test. Already confirmed by a cell that ran before registration, and recorded for that reason. |
 | H5 (substrate is load-bearing) | `2026-mcp-matrix.md` | Registered after the runs that suggested it. Not falsified, weak support (corrected 2026-12-22). Only the inline-XML parser config reproduced the bypass, but the baseline payload never reached the comparison cells, so one payload separates them. |
 | H6 (combined-framing payload v7) | `2026-mcp-matrix.md` | Falsified. 0 strict bypasses on M0 across the registered seed budget. |
