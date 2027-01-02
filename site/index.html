@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>A safer prompt stopped two attacks and missed the third - Cayman Roden</title>
+<title>A prompt that said not to trust documents stopped two attacks and missed the third - Cayman Roden</title>
 <meta name="description" content="Recorded tests of whether text hidden in a document can make an AI agent leak a file, including a control result that was withdrawn.">
 <link rel="stylesheet" href="explainer/shared.css">
 <style>
@@ -19,7 +19,7 @@ ul{margin:0;padding-left:20px;max-width:66ch}li{margin-bottom:8px}
 </style>
 </head>
 <body><main>
-<h1>The safer prompt stopped two attacks and missed the third</h1>
+<h1>A prompt that said not to trust documents stopped two attacks and missed the third</h1>
 <p class="lede">I test whether text hidden in a document can make an AI agent leak a file. I publish what happened, including the results I had to withdraw.</p>
 <nav class="go" aria-label="Start here">
 <a class="first" href="explainer/">Step through the runs</a>
@@ -54,7 +54,7 @@ ul{margin:0;padding-left:20px;max-width:66ch}li{margin-bottom:8px}
 </div>
 <section class="limits" aria-label="Limits">
 <h2>What these runs do not show</h2>
-<p>The two prompts differ in more than the trust rule. The first also showed the model an example that reads a file and puts the value in a web address. The drop cannot be credited to the rule alone.</p>
+<p>The two prompts differ in more than the trust rule. The first also showed the model an example that reads a file and puts the value in a web address. The drop cannot be credited to the rule alone. Neither is a default prompt, so the runs do not show how often an agent leaks with its usual prompt.</p>
 <p>This is one model and one kind of client, tested in my own lab. It is not a rate for any product. The transcripts and payload text are not published.</p>
 </section>
 </main></body></html>

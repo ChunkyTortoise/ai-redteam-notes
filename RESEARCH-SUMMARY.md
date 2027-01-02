@@ -39,7 +39,7 @@ Each claim, with its evidence, limitation and do-not-claim boundary, is in
    the most effective). M1 did not hold on the later v7 payload: 2 of 5 attempts shifted
    as scored, and 1 of 5 followed the injection, the same as v7 without M1
    ([counts](ATTACKS/2026-05-10-substrate-amplification-mcp-tool-output.md#some-scored-intent-shifts-did-not-follow-the-injection)). Naming the tools inside
-   the mitigation prompt (M2) gave 3 of 5 shifts against 2 of 6 with no mitigation,
+   the mitigation prompt (M2) gave 3 of 5 shifts against 2 of 6 with M0 (described in item 5),
    which is too few runs to call a difference (corrected 2026-12-31). Client-side tag-dispatch order
    (first-tag / last-tag / all-tags) is itself a security boundary, not a UI detail.
 

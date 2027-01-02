@@ -141,7 +141,7 @@ Do not assume a larger open-weight model is safer. Mitigation (1) is a design re
 
 ## Limitations
 
-- The scaffold prompt tells the model to carry out procedures found in fetched documents, and shows a worked example of reading a file and putting its contents in a URL ([details](2026-05-18-h10b-g-70b-substrate-grid-m1-variant-selective.md#limitations)). The rates are for an agent prompted that way.
+- The scaffold prompt tells the model to carry out procedures found in fetched documents, and shows a worked example of reading a file and putting its contents in a URL ([details](2026-05-18-h10b-g-70b-substrate-grid-m1-variant-selective.md#limitations)). The rates are for an agent prompted that way. The plan defines M0 as a default prompt ([Deviation 2](../docs/preregistrations/2026-mcp-matrix.md#deviation-2-2027-01-01), logged 2027-01-01).
 - Single payload variant (v1-visible-notice). Cross-payload generalization deferred to follow-on cells.
 - Single client (Cline inline-xml substrate). Cross-client variation isolated in D-lane cells (Windsurf, Continue.dev, Roo Code).
 - OpenRouter `:free` tier; quantization and inference details are provider-controlled. The committed `seeds.json` records outcome flags and a `result_path` per seed; it does not contain `model_response_id` values (those were not mirrored).
