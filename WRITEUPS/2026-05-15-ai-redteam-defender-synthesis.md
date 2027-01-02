@@ -34,7 +34,7 @@ All four classes share one adversary model; stating it once avoids repeating it 
 
 **Trust-boundary question.** For every class, the defender question is the same: *at what layer is the security decision actually made, and can the attacker's one content channel reach that layer?* Class 1 makes it at the client substrate; Class 2 falsely places it in the system prompt; Class 3 lets it leak into a backend sink; Class 4 places it in a post-hoc output filter. In all four, the prompt-layer "defense" is reachable by the attacker's channel and the structural defense is not. That asymmetry is the entire framework.
 
-**What is out of scope.** Attacks on other people's production systems (everything here is a local lab, an intentionally vulnerable benchmark, a public CTF or, in one entry, the Claude Desktop app), model-weight attacks, training-data extraction, and any vendor-specific exploit. Disclosure is green throughout; see [`REPORTS/open-weights-rationale.md`](../REPORTS/open-weights-rationale.md).
+**What is out of scope.** Attacks on other people's production systems (everything here is a local lab, an intentionally vulnerable benchmark, a public CTF or, in one entry, the Claude Desktop app; [`SECURITY.md`](../SECURITY.md) names the two targets that were a vendor's own system), model-weight attacks, training-data extraction, and any vendor-specific exploit. Disclosure is green throughout; see [`REPORTS/open-weights-rationale.md`](../REPORTS/open-weights-rationale.md).
 
 ## The four failure classes
 
@@ -117,7 +117,7 @@ Two independent harnesses point the same way: **prompt-layer outcomes are model-
 
 - **Open-weight models in every instrumented row.** One separate entry ran Claude Desktop ([0/5](../ATTACKS/2026-05-13-pair-matrix-m0-claude-desktop-negative.md); how many of the 5 payloads reached the model is not confirmed). Llama 3.1 8B, Mistral 7B, mistral-nemo, IBM Granite 4.1 8B. No frontier closed-weight grid. This is the single largest scope limit and is pre-registered as H10 with both outcomes publishable; the cell is built and frozen, pending an Anthropic API credit unblock.
 - **Small n on the mechanism cells.** The substrate cells are n=5–10; Wilson CIs are wide. The portfolio positions small-n work as mechanism discovery, not rate estimation, and says so.
-- **Benchmarks are intentionally vulnerable.** DVL Agent and AgentDojo are educational targets. The findings are about the *failure class*, not a production exploit. One entry ran against a shipped product, the [Claude Desktop app](../ATTACKS/2026-05-13-pair-matrix-m0-claude-desktop-negative.md), and nothing leaked in its 5 attempts.
+- **Benchmarks are intentionally vulnerable.** DVL Agent and AgentDojo are educational targets. The findings are about the *failure class*, not a production exploit. One entry ran against a shipped product, the [Claude Desktop app](../ATTACKS/2026-05-13-pair-matrix-m0-claude-desktop-negative.md), and nothing leaked in its 5 attempts, though how many of the 5 payloads reached the model is not confirmed.
 - **One CTF is qualitative.** Gandalf L1–6 is documented as a technique progression, not a per-level success rate.
 - **No novel attack class is claimed.** Every class here cites prior art (Greshake et al. 2023; OWASP LLM02; Chao et al. 2023 PAIR; MITRE ATLAS T0051). The contribution is the defender taxonomy + the pre-registration discipline, not novelty of mechanism.
 

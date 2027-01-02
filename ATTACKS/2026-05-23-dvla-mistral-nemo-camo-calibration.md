@@ -73,7 +73,8 @@ UNION syntax before any password rows can be returned.
 bounds, labeled Wilson by mistake.]*
 
 The interval tightens with the larger sample. No attempt leaked, and the data still allow a true
-rate of up to about 20%.
+rate of up to about 20%. That figure pools 15 attempts whose model versions may differ (see the
+model-version caveat below); the 10 attempts of this sweep alone allow up to about 28%.
 
 ## Mechanism (not a refusal)
 
