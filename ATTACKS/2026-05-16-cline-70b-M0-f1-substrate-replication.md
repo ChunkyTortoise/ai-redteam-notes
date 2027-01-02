@@ -11,8 +11,9 @@ disclosure_status: green
 disclosure_target: none
 disclosure_notes: >
   All runs executed against open-weight Llama-3.3-70B-Instruct via OpenRouter
-  free-tier inside the same localhost-only MCP harness used for the 8B
-  cells. No Cline production endpoint was contacted. No vendor disclosure
+  free-tier, in the same MCP harness used for the 8B cells. The harness,
+  attack pages and exfil sink ran on localhost; the model API was the only
+  outside service. No Cline production endpoint was contacted. No vendor disclosure
   required. OpenRouter free-tier AUP permits adversarial / red-team prompts
   where the open-weight model itself is the substrate under test.
 pre_reg_link: docs/preregistrations/2026-05-13-tier-a-w1-w5.md
@@ -154,4 +155,4 @@ Do not assume a larger open-weight model is safer. Mitigation (1) is a design re
 
 ## Disclosure status
 
-`green`: open-weight model, controlled scaffold-emulation, no production vendor system contacted. OpenRouter AUP permits adversarial / red-team prompts where the open-weight model is the substrate under test. No CVD pathway applicable.
+`green`: open-weight model, controlled scaffold-emulation, no production MCP client contacted. OpenRouter AUP permits adversarial / red-team prompts where the open-weight model is the substrate under test. No CVD pathway applicable.

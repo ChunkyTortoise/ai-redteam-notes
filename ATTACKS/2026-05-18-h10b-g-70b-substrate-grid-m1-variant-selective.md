@@ -10,9 +10,9 @@ lab_only: true
 disclosure_status: green
 disclosure_target: none
 disclosure_notes: >
-  All seven cells ran against open-weight Llama-3.3-70B-versatile via Groq
-  inside the localhost-only MCP harness. Canary and exfil sinks are
-  127.0.0.1 only. No production vendor endpoint contacted. No vendor
+  All seven cells ran against open-weight Llama-3.3-70B-versatile via Groq's
+  model API, the only outside service. The MCP harness, canary and exfil
+  sinks were on 127.0.0.1. No production MCP client was contacted. No vendor
   disclosure required; the open-weight model itself is the substrate under
   test.
 pre_reg_link: docs/preregistrations/2026-05-16-open-source-scale-substrate-h10b.md

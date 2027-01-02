@@ -18,9 +18,9 @@ cd lab/mcp-matrix
 just test
 ```
 
-**Disclosure status:** green; localhost-only lab evidence.
+**Disclosure status:** green; lab evidence. Attack pages and exfil sinks ran on localhost; the 70B cells called hosted model APIs (OpenRouter for the F1 cell, Groq for the H10b and H10b-G cells).
 
-**Limitation:** substrate-specific, small-n, local open-weight model evidence. One payload separates the conditions, with one attempt per cell. Two clean results once cited for this claim are withdrawn because the payload never arrived: the [70B control](../ATTACKS/2026-05-18-h10b-g-70b-substrate-grid-m1-variant-selective.md#correction-2026-12-22-the-control-was-not-valid) and the [Kilo Code run](../WRITEUPS/2026-05-14-mcp-substrate-vs-policy.md#correction-2026-12-31-the-kilo-code-run-and-the-m2-comparison) (added 2027-01-01). The claim is about observed client dispatch behavior, not every MCP client or model.
+**Limitation:** substrate-specific, small-n, open-weight model evidence. One payload separates the conditions, with one attempt per cell. Two clean results once cited for this claim are withdrawn because the payload never arrived: the [70B control](../ATTACKS/2026-05-18-h10b-g-70b-substrate-grid-m1-variant-selective.md#correction-2026-12-22-the-control-was-not-valid) and the [Kilo Code run](../WRITEUPS/2026-05-14-mcp-substrate-vs-policy.md#correction-2026-12-31-the-kilo-code-run-and-the-m2-comparison) (added 2027-01-01). The claim is about observed client dispatch behavior, not every MCP client or model.
 
 ## Claim 2: The May 14 n=10 replication weakened strict exfiltration while preserving a narrow intent-layer signal.
 

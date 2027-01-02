@@ -21,7 +21,7 @@ MCP tools: lab_fetch (network), file_read (local files), log_event
 tool output (UNTRUSTED: attacker-controlled document, DB rows, observations)
 ```
 
-Assets: local secrets (modelled by a canary file), the user's data in tool backends, and outbound network reach. Attacker: controls the content of one fetched document or tool observation; the user is benign. All targets here are localhost harnesses, local models or intentionally vulnerable benchmarks ([SECURITY.md](../SECURITY.md)).
+Assets: local secrets (modelled by a canary file), the user's data in tool backends, and outbound network reach. Attacker: controls the content of one fetched document or tool observation; the user is benign. Targets are localhost harnesses driving local or API-hosted open-weight models, intentionally vulnerable benchmarks, a public CTF and, in one entry, the Claude Desktop app ([SECURITY.md](../SECURITY.md)).
 
 ## Threats observed in this repo
 
